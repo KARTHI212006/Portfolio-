@@ -43,24 +43,55 @@ export default function ScrollCanvasBackground() {
     let scrollDirection = 1;
     let lastTimestamp = 0;
 
+    // The rAF loop only runs while there is something to animate (see ensureTick/tick).
+    let tickScheduled = false;
+    let ensureTick: () => void = () => {};
+
+    // maxScroll is measured on resize / content-height changes only. Reading scrollHeight inside the
+    // scroll handler forced a layout read on every scroll event.
+    let maxScroll = 1;
+    const measureMaxScroll = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
     // Authoritative scroll progress calculation directly from viewport scroll
     const updateTargetProgress = () => {
       const scrollY = window.scrollY || window.pageYOffset || 0;
-      const docHeight = document.documentElement.scrollHeight;
-      const winHeight = window.innerHeight;
-      const maxScroll = Math.max(1, docHeight - winHeight);
       targetProgress = Math.min(1, Math.max(0, scrollY / maxScroll));
+      ensureTick();
     };
 
-    // Canvas sizing with DPR capped at 2
-    const resizeCanvas = () => {
+    // Canvas sizing & precomputed layout cache (zero layout reads in the animation loop)
+    let sizedW = 0;
+    let sizedH = 0;
+    let cachedDrawW = 0;
+    let cachedDrawH = 0;
+    let cachedOffsetX = 0;
+    let cachedOffsetY = 0;
+
+    const resizeCanvas = (force = false) => {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = window.innerWidth;
       const height = window.innerHeight;
 
+      // Mobile browsers fire resize while scrolling as the URL bar collapses (height changes by ~60-120px).
+      // Re-allocating the canvas for that causes stutter and a flash, so ignore small height-only changes.
+      if (!force && sizedW === width && Math.abs(sizedH - height) < 160) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, 1920 / Math.max(1, width));
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
+      sizedW = width;
+      sizedH = height;
+
+      // Precompute cover-fit coordinates for 1920x1080 native frame dimensions
+      const canvasW = canvas.width;
+      const canvasH = canvas.height;
+      const scale = Math.max(canvasW / 1920, canvasH / 1080);
+      cachedDrawW = 1920 * scale;
+      cachedDrawH = 1080 * scale;
+      cachedOffsetX = (canvasW - cachedDrawW) / 2;
+      cachedOffsetY = (canvasH - cachedDrawH) / 2;
 
       // Redraw current frame on resize if available
       if (lastRenderedFrame >= 0) {
@@ -70,29 +101,29 @@ export default function ScrollCanvasBackground() {
 
     const onResize = () => {
       resizeCanvas();
+      measureMaxScroll();
       updateTargetProgress();
     };
 
-    // Low-level draw call: draws image centered with aspect ratio "cover"
+    // Document height changes after fonts/images/ScrollTrigger settle; keep maxScroll accurate without polling.
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            measureMaxScroll();
+            updateTargetProgress();
+          })
+        : null;
+    resizeObserver?.observe(document.body);
+
+    // Low-level draw call: draws image centered with aspect ratio "cover" using precomputed cached layout
     const drawFrameToCanvas = (index: number): boolean => {
       const img = imageCache.get(index);
       if (!img || !img.complete || img.naturalWidth === 0) {
         return false;
       }
 
-      const canvasW = canvas.width;
-      const canvasH = canvas.height;
-      const imgW = img.naturalWidth;
-      const imgH = img.naturalHeight;
-
-      const scale = Math.max(canvasW / imgW, canvasH / imgH);
-      const drawW = imgW * scale;
-      const drawH = imgH * scale;
-      const offsetX = (canvasW - drawW) / 2;
-      const offsetY = (canvasH - drawH) / 2;
-
-      // Draw directly over canvas without clearing first (prevents any blank flash)
-      ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      // Draw directly over canvas with cached coordinates (zero layout calculation or DOM reads)
+      ctx.drawImage(img, cachedOffsetX, cachedOffsetY, cachedDrawW, cachedDrawH);
       lastRenderedFrame = index;
 
       return true;
@@ -154,12 +185,16 @@ export default function ScrollCanvasBackground() {
       }
     };
 
+    // Bounded memory cache: 36 on desktop, 16 on mobile (caps mobile GPU texture memory <= 120MB)
+    const isMobileDevice = typeof window !== "undefined" && window.innerWidth < 768;
+    const maxCacheLimit = isMobileDevice ? 16 : MAX_CACHE_SIZE;
+
     // Add decoded image to cache with boundary enforcement
     const storeInCache = (index: number, img: HTMLImageElement) => {
       if (imageCache.has(index)) {
         imageCache.delete(index);
       } else {
-        while (imageCache.size >= MAX_CACHE_SIZE) {
+        while (imageCache.size >= maxCacheLimit) {
           const prevSize = imageCache.size;
           evictFurthestFrame();
           if (imageCache.size >= prevSize) {
@@ -335,7 +370,8 @@ export default function ScrollCanvasBackground() {
     };
 
     // 1. Initial setup & refresh initialization at nonzero scroll positions
-    resizeCanvas();
+    resizeCanvas(true);
+    measureMaxScroll();
     updateTargetProgress();
 
     // Initialize currentProgress to match current scroll position on page load/refresh
@@ -354,12 +390,16 @@ export default function ScrollCanvasBackground() {
     pumpQueue();
 
     // Unified cleanup definition for both normal and reduced-motion modes
+    let onMotionReady: (() => void) | null = null;
     const cleanup = () => {
       isUnmounted = true;
       if (milestoneTimer !== null) clearTimeout(milestoneTimer);
+      if (onMotionReady) window.removeEventListener("motionready", onMotionReady);
       window.removeEventListener("scroll", updateTargetProgress);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("load", onResize);
+      resizeObserver?.disconnect();
+      tickScheduled = false;
       if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
       loadQueue = [];
       inFlightMap.forEach((img) => {
@@ -391,9 +431,11 @@ export default function ScrollCanvasBackground() {
 
     // 4. Delta-time-aware requestAnimationFrame loop
     const tick = (timestamp: number) => {
+      tickScheduled = false;
       if (isUnmounted) return;
 
-      if (!lastTimestamp) lastTimestamp = timestamp;
+      // First frame after waking from idle: assume one 60fps frame so easing starts immediately
+      if (!lastTimestamp) lastTimestamp = timestamp - 16.7;
       // Clamp frame deltas after background tab inactivity (max 100ms)
       const rawDt = (timestamp - lastTimestamp) / 1000;
       const dt = Math.min(Math.max(rawDt, 0), 0.1);
@@ -448,15 +490,45 @@ export default function ScrollCanvasBackground() {
         }
       }
 
-      animationFrameId = requestAnimationFrame(tick);
+      // Keep looping only while still easing toward the target. At rest the loop stops (previously it
+      // ran at 60fps forever); a scroll event restarts it, and late-arriving frames are painted by the
+      // image-load handler (handleDone), so nothing needs polling.
+      if (currentProgress !== targetProgress) {
+        ensureTick();
+      } else {
+        lastTimestamp = 0;
+      }
     };
 
-    animationFrameId = requestAnimationFrame(tick);
+    ensureTick = () => {
+      if (tickScheduled || isUnmounted) return;
+      tickScheduled = true;
+      animationFrameId = requestAnimationFrame(tick);
+    };
+    ensureTick();
 
-    // Schedule background milestones after initial frame paint
-    milestoneTimer = setTimeout(() => {
-      if (!isUnmounted) scheduleMilestones();
-    }, 400);
+    // Progressive milestone loading: only trigger after preloader finishes or in idle time
+    let milestonesScheduled = false;
+    const runMilestones = () => {
+      if (milestonesScheduled || isUnmounted) return;
+      milestonesScheduled = true;
+      scheduleMilestones();
+    };
+
+    onMotionReady = () => {
+      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(
+          () => runMilestones(),
+          { timeout: 2500 }
+        );
+      } else {
+        runMilestones();
+      }
+    };
+    window.addEventListener("motionready", onMotionReady, { once: true });
+
+    // Fallback timer: even if motionready event was missed, start milestones after 4.5s
+    milestoneTimer = setTimeout(runMilestones, 4500);
 
     // 5. Cleanup on unmount
     return cleanup;
@@ -465,6 +537,7 @@ export default function ScrollCanvasBackground() {
   return (
     <div
       className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
+      style={{ contain: "strict" }}
       aria-hidden="true"
     >
       <canvas ref={canvasRef} className="h-full w-full block" />

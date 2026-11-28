@@ -121,7 +121,7 @@ function ProjectRow({ p, flip, index }: { p: ProjectItem; flip: boolean; index: 
     <article className="grid gap-6 lg:grid-cols-2 lg:gap-8">
       {/* Photo card */}
       <div
-        className={`group relative min-h-[280px] overflow-hidden rounded-2xl border border-[#C5A880]/15 bg-black/45 shadow-card backdrop-blur-sm transition-all duration-300 hover:border-[#C5A880]/40 sm:min-h-[350px] ${
+        className={`group relative aspect-[16/10] w-full min-w-0 self-start overflow-hidden rounded-2xl border border-[#C5A880]/15 bg-black/45 shadow-card backdrop-blur-sm transition-all duration-300 hover:border-[#C5A880]/40 ${
           flip ? "lg:order-2" : ""
         }`}
       >
@@ -130,7 +130,7 @@ function ProjectRow({ p, flip, index }: { p: ProjectItem; flip: boolean; index: 
           alt={`${p.title} project preview`}
           fill
           sizes="(min-width: 1024px) 590px, 94vw"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-90" />
         <span className="label absolute left-3.5 top-3.5 rounded-full border border-[#C5A880]/30 bg-black/75 px-3 py-1 text-[10px] font-mono text-[#F4EFEA]">

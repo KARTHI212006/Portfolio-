@@ -8,7 +8,7 @@ export default function About() {
   return (
     <section id="about" className="grain relative scroll-mt-24 overflow-x-clip bg-transparent pb-28 pt-16 sm:pt-24 border-t border-white/10">
       <div className="container-x relative z-10">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-20">
           {/* Architectural portrait frame */}
           <div data-reveal className="mx-auto w-full max-w-[380px] lg:mx-0">
             <div data-parallax data-depth="0.8" className="relative">

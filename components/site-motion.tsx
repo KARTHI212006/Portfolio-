@@ -20,15 +20,16 @@ export default function SiteMotion() {
       const done = (els: gsap.TweenTarget) => gsap.set(els, { clearProps: "transform" });
 
       ScrollTrigger.batch("[data-reveal]", {
-        start: "top 92%",
+        start: "top 94%",
         once: true,
+        interval: 0.05,
         onEnter: (els) =>
           gsap.to(els, {
             opacity: 1,
             y: 0,
-            duration: 0.7,
-            ease: "power3.out",
-            stagger: 0.06,
+            duration: 0.5,
+            ease: "power2.out",
+            stagger: 0.04,
             overwrite: true,
             onComplete: () => done(els),
           }),

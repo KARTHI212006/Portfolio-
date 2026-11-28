@@ -60,7 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "document.documentElement.classList.add('js');setTimeout(function(){if(!window.__motionReady)document.documentElement.classList.add('no-motion')},4000)",
+              "document.documentElement.classList.add('js');window.__pageStart=Date.now();setTimeout(function(){if(!window.__motionReady)document.documentElement.classList.add('no-motion')},4000)",
           }}
         />
       </head>

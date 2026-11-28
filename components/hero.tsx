@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { CGPA, personalInfo } from "@/lib/data";
 
 const spotlightProject = {
-  src: "/images/gamevault.jpg",
+  src: "/images/gamevault-hero.webp",
   alt: "GameVault project preview",
   badge: "01 · Featured Build",
   title: "GameVault",
@@ -19,6 +19,20 @@ export default function Hero() {
       aria-labelledby="hero-title"
       className="grain relative flex min-h-[100dvh] items-center overflow-x-clip bg-transparent pb-20 pt-28 sm:pb-24 sm:pt-32 text-white"
     >
+      {/* Hero background image — sits above the scroll-canvas (z-0) and below all content (z-10).
+          The cinematic-scrim overlay maintains WCAG contrast for the foreground text. */}
+      <div className="absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
+        <Image
+          src="/images/hero-crimson.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="cinematic-scrim absolute inset-0" />
+      </div>
+
       <div className="container-x relative z-10 w-full">
         {/* Top Editorial Publication Header */}
         <div data-reveal className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 text-xs font-mono text-muted">
@@ -39,7 +53,7 @@ export default function Hero() {
           {/* Editorial Headline & Narrative (Left Column) */}
           <div className="max-w-2xl">
             <p data-reveal className="label text-[#C5A880] tracking-editorial text-[11px] sm:text-xs">
-              Computer Science & Engineering · Class of 2027
+              Computer Science &amp; Engineering · Class of 2027
             </p>
 
             <div data-reveal className="mt-3 block max-w-full">

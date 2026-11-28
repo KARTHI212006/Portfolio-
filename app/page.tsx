@@ -10,10 +10,12 @@ import Contact from "@/components/contact";
 import Footer from "@/components/footer";
 import SiteMotion from "@/components/site-motion";
 import ScrollCanvasBackground from "@/components/scroll-canvas-background";
+import Preloader from "@/components/preloader";
 
 export default function Home() {
   return (
     <>
+      <Preloader />
       <ScrollCanvasBackground />
       <div className="cinematic-scrim fixed inset-0 z-[1] pointer-events-none" aria-hidden="true" />
       <a

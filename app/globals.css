@@ -192,3 +192,18 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Preloader fail-open ----------
+   The overlay is server-rendered. If the JS bundle is slow, blocked or hydration fails, nothing else can
+   remove it, so hide it with CSS alone after 10s. components/preloader.tsx sets data-armed on
+   .preloader-portal as soon as it is running, which cancels this and hands control to its own timers. */
+@keyframes preloader-failopen {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+.preloader-portal:not([data-armed]) > .fixed {
+  animation: preloader-failopen 0.4s ease 6s forwards;
+}

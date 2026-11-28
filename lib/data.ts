@@ -249,7 +249,7 @@ export const projectsList: ProjectItem[] = [
     // Supplied by the owner. This is a per-deployment Vercel URL that could not be opened from the build sandbox,
     // so confirm it loads in a private browser window (preview URLs can sit behind Vercel login protection).
     liveUrl: "https://next-program-j8j140j9d-kk-5bd7.vercel.app/",
-    image: "/images/gamevault.jpg",
+    image: "/images/gamevault-hero.webp",
     highlights: [{ value: "3", label: "Content areas: news, trailers, prices" },{ value: "3", label: "Screen sizes: mobile, tablet, desktop" },{ value: "Vercel", label: "Deployed and live" }],
   },
   {
@@ -271,7 +271,7 @@ export const projectsList: ProjectItem[] = [
     myContribution: "Designed the end-to-end workflow, implemented the automation logic and integrated the sensors.",
     githubUrl: null, // No public repository for this project
     liveUrl: null,
-    image: "/images/irrigation.jpg",
+    image: "/images/smart-irrigation.webp",
     highlights: [{ value: "Soil", label: "Moisture sensors drive the watering" },{ value: "Arduino", label: "Controller platform" },{ value: "Auto", label: "Irrigation without manual effort" }],
   },
   {
@@ -294,7 +294,7 @@ export const projectsList: ProjectItem[] = [
     myContribution: "Implemented the Java classes, menus, booking and cancellation logic and the JDBC queries.",
     githubUrl: "https://github.com/KARTHI212006/BusbookingSystemManagement",
     liveUrl: null,
-    image: "/images/bus_booking_console.png",
+    image: "/images/bus-booking.webp",
     highlights: [{ value: "5", label: "Modules: login, buses, passengers, booking, payments" },{ value: "JDBC", label: "MySQL data layer" },{ value: "OOP", label: "Object-oriented Java design" }],
   },
   {
