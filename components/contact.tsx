@@ -1,166 +1,119 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight, Github, Instagram, Linkedin, Mail } from "lucide-react";
-import { personalInfo } from "@/lib/data";
+import { useState, type FormEvent } from "react";
+import { ArrowUpRight, Copy, Check } from "lucide-react";
+import { profile } from "@/lib/data";
 
-type Fields = { name: string; email: string; message: string };
-type Errors = Partial<Record<keyof Fields, string>>;
-
-const inputClass =
-  "mt-2 w-full rounded-2xl border border-line bg-panel px-4 py-3 text-base text-fg placeholder:text-muted/70 transition-colors focus:border-red focus:outline-none focus-visible:outline-offset-0 aria-[invalid=true]:border-red";
-
+/**
+ * No backend exists for this project, so the form composes an email in the visitor's mail app.
+ * Validation runs first; the address is also shown with a copy button as a fallback.
+ */
 export default function Contact() {
-  const [fields, setFields] = useState<Fields>({ name: "", email: "", message: "" });
-  const [errors, setErrors] = useState<Errors>({});
-  const [opened, setOpened] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [copied, setCopied] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const update = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setFields((f) => ({ ...f, [k]: e.target.value }));
-
-  const submit = (e: React.FormEvent) => {
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const next: Errors = {};
-    if (fields.name.trim().length < 2) next.name = "Enter your name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim())) next.email = "Enter a valid email address.";
-    if (fields.message.trim().length < 10) next.message = "Write at least a short message.";
+    const data = new FormData(e.currentTarget);
+    const name = String(data.get("name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const message = String(data.get("message") ?? "").trim();
+    const next: Record<string, string> = {};
+    if (name.length < 2) next.name = "Please enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Please enter a valid email.";
+    if (message.length < 10) next.message = "A few more words, please (10+ characters).";
     setErrors(next);
     if (Object.keys(next).length) return;
-
-    // Static hosting has no server, so this opens the visitor's email app with the message filled in.
-    const subject = encodeURIComponent(`Portfolio enquiry from ${fields.name.trim()}`);
-    const body = encodeURIComponent(`${fields.message.trim()}\n\nFrom: ${fields.name.trim()} <${fields.email.trim()}>`);
-    window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
-    setOpened(true);
+    const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
+    const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+    setSent(true);
   };
 
-  const socials = [
-    { href: `mailto:${personalInfo.email}`, label: "Email", value: personalInfo.email, Icon: Mail },
-    { href: personalInfo.linkedin, label: "LinkedIn", value: "karthikeyan-s", Icon: Linkedin },
-    { href: personalInfo.github, label: "GitHub", value: "KARTHI212006", Icon: Github },
-    { href: personalInfo.instagram, label: "Instagram", value: "@itz_karthi_k_k", Icon: Instagram },
-  ];
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard blocked — the address is visible anyway */
+    }
+  };
+
+  const field =
+    "mt-2 w-full rounded-xl border border-edge bg-base px-4 py-3 text-text placeholder:text-faint transition-colors focus:border-signal focus:outline-none";
 
   return (
-    <section id="contact" className="relative scroll-mt-24 border-t border-line bg-ink pb-20 pt-24">
-      <div className="container-x">
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
-          <div data-reveal>
-            <p className="pill label border-line text-muted">
-              <span className="h-2 w-2 rounded-full bg-red" aria-hidden="true" />
-              Contact
-            </p>
-            <h2 className="mt-5 text-[clamp(2.75rem,8vw,5.5rem)] font-bold leading-[0.92] tracking-[-0.04em]">
-              Let&apos;s talk<span className="text-red">.</span>
-            </h2>
-            <p className="mt-5 max-w-[44ch] text-lg leading-relaxed text-muted">
-              I&apos;m looking for internships and entry-level software development roles. Send a message and I&apos;ll
-              reply by email.
-            </p>
+    <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden bg-void py-24 md:py-36">
+      <div aria-hidden className="glow !top-full opacity-70" />
+      <div className="frame relative">
+        <p className="tag mb-6" data-reveal>
+          <span className="text-signal">07</span>
+          <span className="mx-2 text-faint">/</span>Contact
+        </p>
+        <h2 id="contact-title" data-split className="text-[clamp(2.75rem,9vw,8.5rem)] font-semibold leading-[0.9] tracking-tightest">
+          <span className="line"><span className="line-inner">Let&apos;s build</span></span>
+          <span className="line"><span className="line-inner">something<span className="text-signal">.</span></span></span>
+        </h2>
 
-            <ul className="mt-9 divide-y divide-line border-y border-line">
-              {socials.map(({ href, label, value, Icon }) => (
+        <div className="mt-16 grid gap-12 lg:grid-cols-12">
+          <div className="space-y-8 lg:col-span-5" data-reveal>
+            <p className="max-w-md text-dim">
+              I&apos;m open to internships and entry-level software roles. The quickest way to reach me is email —
+              I reply within a day or two.
+            </p>
+            <div>
+              <p className="tag mb-2">Email</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <a href={`mailto:${profile.email}`} className="link-u break-all text-lg">{profile.email}</a>
+                <button type="button" onClick={copy} className="chip inline-flex items-center gap-1.5 hover:text-text" aria-live="polite">
+                  {copied ? <Check className="h-3 w-3" aria-hidden /> : <Copy className="h-3 w-3" aria-hidden />}
+                  {copied ? "Copied" : "Copy"}
+                </button>
+              </div>
+            </div>
+            <ul className="flex flex-wrap gap-3">
+              {[
+                ["LinkedIn", profile.linkedin],
+                ["GitHub", profile.github],
+                ["Résumé (PDF)", profile.resumeUrl],
+              ].map(([label, href]) => (
                 <li key={label}>
-                  <a
-                    href={href}
-                    {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group flex min-h-[60px] items-center gap-4 py-3"
-                  >
-                    <Icon className="h-5 w-5 text-red" aria-hidden="true" />
-                    <span className="label w-24 text-muted">{label}</span>
-                    <span className="min-w-0 flex-1 truncate">{value}</span>
-                    <ArrowUpRight
-                      className="h-4 w-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                    {href.startsWith("http") && <span className="sr-only">(opens in a new tab)</span>}
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="btn-ghost !py-2">
+                    {label} <ArrowUpRight className="h-4 w-4" aria-hidden />
                   </a>
                 </li>
               ))}
             </ul>
           </div>
 
-          <form
-            data-reveal
-            onSubmit={submit}
-            noValidate
-            className="rounded-3xl border border-line bg-panel p-6 shadow-card sm:p-8"
-            aria-label="Contact form"
-          >
-            <div>
-              <label htmlFor="c-name" className="label text-muted">
+          <form onSubmit={submit} noValidate className="grid gap-5 lg:col-span-6 lg:col-start-7" data-reveal>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block text-sm">
                 Name
+                <input name="name" autoComplete="name" className={field} aria-invalid={!!errors.name} aria-describedby="err-name" />
+                <span id="err-name" className="mt-1 block text-xs text-signal">{errors.name}</span>
               </label>
-              <input
-                id="c-name"
-                name="name"
-                autoComplete="name"
-                value={fields.name}
-                onChange={update("name")}
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={errors.name ? "c-name-err" : undefined}
-                className={inputClass}
-                placeholder="Your name"
-              />
-              {errors.name && (
-                <p id="c-name-err" role="alert" className="mt-2 text-sm text-red">
-                  {errors.name}
-                </p>
-              )}
-            </div>
-            <div className="mt-5">
-              <label htmlFor="c-email" className="label text-muted">
+              <label className="block text-sm">
                 Email
+                <input name="email" type="email" autoComplete="email" className={field} aria-invalid={!!errors.email} aria-describedby="err-email" />
+                <span id="err-email" className="mt-1 block text-xs text-signal">{errors.email}</span>
               </label>
-              <input
-                id="c-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                spellCheck={false}
-                value={fields.email}
-                onChange={update("email")}
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? "c-email-err" : undefined}
-                className={inputClass}
-                placeholder="you@example.com"
-              />
-              {errors.email && (
-                <p id="c-email-err" role="alert" className="mt-2 text-sm text-red">
-                  {errors.email}
-                </p>
-              )}
             </div>
-            <div className="mt-5">
-              <label htmlFor="c-message" className="label text-muted">
-                Message
-              </label>
-              <textarea
-                id="c-message"
-                name="message"
-                rows={5}
-                value={fields.message}
-                onChange={update("message")}
-                aria-invalid={Boolean(errors.message)}
-                aria-describedby={errors.message ? "c-message-err" : undefined}
-                className={`${inputClass} resize-y`}
-                placeholder="How can I help?"
-              />
-              {errors.message && (
-                <p id="c-message-err" role="alert" className="mt-2 text-sm text-red">
-                  {errors.message}
-                </p>
-              )}
+            <label className="block text-sm">
+              Message
+              <textarea name="message" rows={5} className={field} aria-invalid={!!errors.message} aria-describedby="err-message" />
+              <span id="err-message" className="mt-1 block text-xs text-signal">{errors.message}</span>
+            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <button type="submit" className="btn-signal">
+                Compose email <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </button>
+              <p className="text-xs text-faint" role="status">
+                {sent ? "Your mail app should open with the message ready to send." : "Opens your email app — nothing is stored."}
+              </p>
             </div>
-            <button type="submit" className="btn-red mt-7 w-full sm:w-auto">
-              Open in email app
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <p className="mt-4 text-sm text-muted" aria-live="polite">
-              {opened
-                ? "Your email app should have opened with the message ready to send. If not, email me directly using the address on the left."
-                : "This opens your email app with the message filled in."}
-            </p>
           </form>
         </div>
       </div>
