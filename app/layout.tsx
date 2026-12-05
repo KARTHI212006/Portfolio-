@@ -1,12 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const SITE_URL = "https://s-karthikeyan-portfolio.vercel.app";
 const TITLE = "Karthikeyan S. — Software Developer";
 const DESCRIPTION =
   "Portfolio of Karthikeyan S., a Software Developer and final-year B.E. Computer Science student from Salem, Tamil Nadu. Projects in Java, React and IoT. Open to internships and entry-level roles.";
+
+// Geist, self-hosted and subset to Latin (≈24 kB + 19 kB instead of ≈140 kB).
+// Only the sans face is preloaded — it renders the hero (LCP); mono loads after.
+const geistSans = localFont({
+  src: "./fonts/geist-sans-latin.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+  display: "swap",
+  preload: true,
+});
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -48,7 +64,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <head>
         {/* Enable hide-before-reveal styles only when JS runs and the user allows motion. */}
         <script

@@ -83,6 +83,8 @@ export interface Project {
   tech: string[];
   image: string | null;
   imageAlt: string;
+  /** Illustrative diagram used instead of a photo when no genuine photo exists. */
+  diagram?: "irrigation";
   githubUrl: string | null;
   liveUrl: string | null;
   /** Shown when details are intentionally limited. */
@@ -138,8 +140,10 @@ export const projects: Project[] = [
       "End-to-end workflow designed by me",
     ],
     tech: ["IoT sensors", "Embedded systems"],
-    image: "/images/irrigation.webp",
-    imageAlt: "Smart irrigation prototype with soil moisture sensor",
+    // No genuine prototype photo exists (earlier images were AI-generated renders), so a labelled concept diagram is shown.
+    image: null,
+    imageAlt: "",
+    diagram: "irrigation",
     githubUrl: null,
     liveUrl: null,
   },

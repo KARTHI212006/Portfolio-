@@ -11,7 +11,7 @@ Personal portfolio of **Karthikeyan S.**, Software Developer and final-year B.E.
 | Framework | Next.js 15 (App Router, static export) | Fast static HTML, no server needed |
 | UI | React 19, TypeScript, Tailwind CSS 3 | Typed components, single token system |
 | Motion | GSAP + ScrollTrigger | One animation library; transform/opacity only |
-| Type | Geist Sans / Geist Mono (self-hosted) | No external font requests |
+| Type | Geist Sans / Geist Mono, self-hosted Latin subsets in `app/fonts` | ~43 kB total, no external requests |
 | Icons | lucide-react | Tree-shaken SVG icons |
 
 ## Structure
@@ -41,4 +41,4 @@ There is no backend. The form validates input and opens the visitor's email app 
 
 ## Design
 
-"Graphite / Signal": graphite neutrals with a single lime signal accent, oversized Geist display type, a static CSS perspective grid in the hero, line-reveal headings, and a scroll-stacked project showcase. Motion is skipped for `prefers-reduced-motion`; the intro loader runs once per session and is guaranteed to clear by a CSS failsafe.
+"Graphite / Signal": graphite neutrals with a single lime signal accent, oversized Geist display type, a static CSS perspective grid in the hero, line-reveal headings, and a scroll-stacked project showcase. The hero entrance is pure CSS so content paints on the first frame; the load indicator is a 2px CSS bar that never covers content. Motion is skipped for `prefers-reduced-motion`.

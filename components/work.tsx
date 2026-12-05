@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, Github } from "lucide-react";
 import SectionHead from "./section-head";
+import IrrigationDiagram from "./irrigation-diagram";
 import { projects, type Project } from "@/lib/data";
 
 function Placeholder({ title }: { title: string }) {
@@ -64,7 +65,11 @@ function Card({ p }: { p: Project }) {
         </div>
       </div>
 
-      <div className="relative aspect-[16/10] border-t border-edge md:col-span-7 md:aspect-auto md:min-h-[28rem] md:border-l md:border-t-0">
+      <div
+        className={`relative border-t border-edge md:col-span-7 md:aspect-auto md:min-h-[28rem] md:border-l md:border-t-0 ${
+          p.diagram ? "" : "aspect-[16/10]"
+        }`}
+      >
         {p.image ? (
           <Image
             src={p.image}
@@ -73,6 +78,8 @@ function Card({ p }: { p: Project }) {
             sizes="(min-width: 768px) 55vw, 100vw"
             className="object-cover object-top"
           />
+        ) : p.diagram === "irrigation" ? (
+          <IrrigationDiagram />
         ) : (
           <Placeholder title={p.title} />
         )}

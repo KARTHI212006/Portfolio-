@@ -22,15 +22,6 @@ export default function Motion() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ease = "expo.out";
 
-      // Hero entrance — waits for the loader (if it's showing).
-      const delay = document.querySelector(".loader") ? 0.95 : 0.1;
-      gsap.set("[data-hero-meta]", { y: 16 });
-      gsap
-        .timeline({ delay, defaults: { ease } })
-        .from("[data-hero-bg]", { opacity: 0, scale: 1.08, duration: 1.8 }, 0)
-        .to("[data-hero-title] .line-inner", { y: 0, duration: 1.3, stagger: 0.1 }, 0.1)
-        .to("[data-hero-meta]", { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 0.4);
-
       // Hero depth: the horizon tilts and the title drifts as you scroll away.
       gsap.to("[data-hero-bg] .horizon", {
         rotateX: 72,

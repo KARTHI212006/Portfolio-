@@ -18,7 +18,7 @@ export default function Hero() {
         <div className="horizon" />
       </div>
 
-      <div className="frame flex min-h-[calc(100svh-4rem)] flex-col justify-between gap-12 pb-10 pt-8 md:pt-12">
+      <div className="frame flex min-h-[calc(100svh-4rem)] flex-col justify-between gap-8 pb-8 pt-8 md:pt-12">
         <div className="flex flex-wrap items-center justify-between gap-3" data-hero-meta>
           <p className="tag">
             <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-signal align-middle" />
@@ -34,7 +34,7 @@ export default function Hero() {
           <h1
             id="hero-title"
             data-hero-title
-            className="text-[clamp(3.25rem,12vw,11.5rem)] font-semibold uppercase leading-[0.84] tracking-tightest"
+            className="text-[clamp(3.25rem,min(12vw,17vh),11.5rem)] font-semibold uppercase leading-[0.84] tracking-tightest"
           >
             <span className="line">
               <span className="line-inner">Karthikeyan</span>
