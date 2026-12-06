@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { X, Maximize2 } from "lucide-react";
+import { X, Maximize2, Cpu, PenTool, BrainCircuit, type LucideIcon } from "lucide-react";
 import SectionHead from "./section-head";
 import { credentials, type Credential } from "@/lib/data";
+
+const topicIcon: Record<string, LucideIcon> = { "kit-ai": Cpu, coreldraw: PenTool, "ai-for-everyone": BrainCircuit };
 
 export default function Credentials() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -66,8 +68,18 @@ export default function Credentials() {
             .filter((c) => !c.image)
             .map((c) => (
               <li key={c.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
-                <span className="text-lg font-medium">{c.title}</span>
-                {c.issuer && <span className="text-sm text-dim">{c.issuer}</span>}
+                <span className="flex items-center gap-3 text-lg font-medium">
+                  {(() => {
+                    const Icon = topicIcon[c.id] ?? Cpu;
+                    return (
+                      <span className="grid h-9 w-9 place-items-center rounded-lg border border-edge-strong bg-raised text-signal">
+                        <Icon className="h-4 w-4" aria-hidden />
+                      </span>
+                    );
+                  })()}
+                  {c.title}
+                </span>
+                <span className="text-sm text-dim">{c.issuer ?? "Certificate scan to be added"}</span>
               </li>
             ))}
         </ul>

@@ -7,7 +7,7 @@ export default function Footer() {
         <p>
           © {new Date().getFullYear()} {profile.name} · {profile.title}
         </p>
-        <p className="font-mono text-xs">Designed & built by me · Next.js · GSAP</p>
+        <p className="font-mono text-xs">Built by hand with Next.js</p>
         <a href="#top" className="link-u w-fit text-text">Back to top ↑</a>
       </div>
     </footer>

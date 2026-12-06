@@ -33,6 +33,15 @@ export default function About() {
             ))}
           </div>
 
+          <div data-reveal className="mt-12 rounded-2xl border border-edge bg-raised p-6">
+            <h3 className="tag mb-4">Right now</h3>
+            <ul className="space-y-2 text-dim">
+              <li>→ Getting deeper into Java and object-oriented design</li>
+              <li>→ Finishing my final year of B.E. CSE</li>
+              <li>→ Looking for an internship or entry-level software role</li>
+            </ul>
+          </div>
+
           <dl className="mt-14 grid grid-cols-2 border-t border-edge sm:grid-cols-4">
             {about.facts.map((f) => (
               <div key={f.label} data-reveal className="border-b border-edge py-5 pr-4 sm:border-b-0">

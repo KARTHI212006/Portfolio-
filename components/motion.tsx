@@ -12,7 +12,7 @@ declare global {
 
 /**
  * All site motion in one place. Transform/opacity only, no continuous loops,
- * no scroll hijacking. Skipped entirely for prefers-reduced-motion.
+ * no scroll-scrubbed effects on large layers (they lag on integrated graphics). Skipped entirely for prefers-reduced-motion.
  */
 export default function Motion() {
   useGSAP(() => {
@@ -21,20 +21,6 @@ export default function Motion() {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ease = "expo.out";
-
-      // Hero depth: the horizon tilts and the title drifts as you scroll away.
-      gsap.to("[data-hero-bg] .horizon", {
-        rotateX: 72,
-        yPercent: 10,
-        ease: "none",
-        scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: true },
-      });
-      gsap.to("[data-hero-title]", {
-        yPercent: -18,
-        opacity: 0.25,
-        ease: "none",
-        scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: true },
-      });
 
       // Section title line reveals.
       gsap.utils.toArray<HTMLElement>("main [data-split]").forEach((el) => {
@@ -53,25 +39,6 @@ export default function Motion() {
         start: "top 90%",
         once: true,
         onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease, stagger: 0.06 }),
-      });
-
-      // Project stack: earlier cards recede as the next one slides over (desktop only).
-      mm.add("(min-width: 768px)", () => {
-        const cards = gsap.utils.toArray<HTMLElement>("[data-stack-card]");
-        cards.forEach((card, i) => {
-          if (i === cards.length - 1) return;
-          gsap.to(card, {
-            scale: 0.94,
-            opacity: 0.35,
-            ease: "none",
-            scrollTrigger: {
-              trigger: cards[i + 1],
-              start: "top bottom",
-              end: "top 20%",
-              scrub: true,
-            },
-          });
-        });
       });
     });
 

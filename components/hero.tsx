@@ -24,12 +24,12 @@ export default function Hero() {
             <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-signal align-middle" />
             {profile.status}
           </p>
-          <p className="tag hidden sm:block">Salem · 11.66°N 78.15°E</p>
+          <p className="tag hidden sm:block">Salem, Tamil Nadu</p>
         </div>
 
         <div>
           <p className="tag mb-6 caret" data-hero-meta>
-            ~/portfolio $ whoami
+            Hi, I&apos;m
           </p>
           <h1
             id="hero-title"
@@ -49,8 +49,8 @@ export default function Hero() {
             data-hero-meta
             className="mt-6 max-w-xl text-[clamp(1.25rem,2.4vw,1.85rem)] font-light leading-snug text-dim"
           >
-            <span className="text-text">Software Developer</span> building practical, well-structured applications —
-            from Java backends to responsive web interfaces.
+            I&apos;m a <span className="text-text">Software Developer</span> and final-year CS student. I like building
+            things that work end to end, and I&apos;m learning something new with every project.
           </p>
         </div>
 
