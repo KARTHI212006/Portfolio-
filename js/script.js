@@ -32,11 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initKeyboardAccessibility();
   };
 
-  if (document.readyState === 'complete') {
-    setTimeout(initInteractiveModules, 50);
-  } else {
-    window.addEventListener('load', () => setTimeout(initInteractiveModules, 50), { once: true });
-  }
+  window.addEventListener('load', () => {
+    setTimeout(initInteractiveModules, 120);
+  }, { once: true });
 });
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -57,7 +55,14 @@ function initLoadingScreen() {
     return;
   }
 
-  window.requestAnimationFrame(() => dismiss());
+  const dismissTimer = setTimeout(dismiss, 180);
+
+  setTimeout(() => {
+    clearTimeout(dismissTimer);
+    if (screen && screen.style.display !== 'none' && !screen.classList.contains('fade-out')) {
+      dismiss();
+    }
+  }, 360);
 
   function dismiss() {
     screen.classList.add('fade-out');
@@ -229,14 +234,19 @@ function initScrollEngine() {
     }
   }
 
-  window.requestAnimationFrame(() => {
-    measureGeometry();
-    applyScrollFrame();
-  });
+  let geometryReady = false;
+
+  function ensureGeometry() {
+    if (!geometryReady) {
+      measureGeometry();
+      geometryReady = true;
+    }
+  }
 
   window.addEventListener(
     'scroll',
     () => {
+      ensureGeometry();
       if (!ticking) {
         ticking = true;
         window.requestAnimationFrame(applyScrollFrame);
@@ -248,7 +258,8 @@ function initScrollEngine() {
   window.addEventListener(
     'resize',
     () => {
-      measureGeometry();
+      geometryReady = false;
+      ensureGeometry();
       lastActiveHref = '';
       applyScrollFrame();
     },

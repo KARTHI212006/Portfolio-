@@ -722,19 +722,28 @@ body.gsap-ready .timeline-card {
   transition: transform 0.25s var(--ease-expo), border-color 0.22s ease, background-color 0.22s ease;
 }
 
-/* Hero element reveal — each has own delay */
+/* Hero element reveal — smooth upward motion without blocking initial paint opacity on LCP */
 .hero-reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translate3d(0, 18px, 0);
 }
 
-.hero-el-1   { animation: heroPop 0.6s var(--ease-expo) forwards 0.10s; }
-.hero-el-2   { animation: heroPop 0.6s var(--ease-expo) forwards 0.22s; }
-.hero-el-3   { animation: heroPop 0.75s var(--ease-expo) forwards 0.34s; }
-.hero-el-4   { animation: heroPop 0.6s var(--ease-expo) forwards 0.50s; }
-.hero-el-5   { animation: heroPop 0.6s var(--ease-expo) forwards 0.60s; }
-.hero-el-6   { animation: heroPop 0.6s var(--ease-expo) forwards 0.70s; }
-.hero-el-7   { animation: heroPop 0.6s var(--ease-expo) forwards 0.80s; }
+.hero-el-3 {
+  opacity: 1;
+  transform: translate3d(0, 12px, 0);
+  animation: heroTitleSlide 0.55s var(--ease-expo) forwards;
+}
+
+@keyframes heroTitleSlide {
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.hero-el-1   { animation: heroPop 0.45s var(--ease-expo) forwards 0.04s; }
+.hero-el-2   { animation: heroPop 0.45s var(--ease-expo) forwards 0.08s; }
+.hero-el-4   { animation: heroPop 0.45s var(--ease-expo) forwards 0.14s; }
+.hero-el-5   { animation: heroPop 0.45s var(--ease-expo) forwards 0.18s; }
+.hero-el-6   { animation: heroPop 0.45s var(--ease-expo) forwards 0.22s; }
+.hero-el-7   { animation: heroPop 0.45s var(--ease-expo) forwards 0.26s; }
 
 /* Profile image reveal: subtle GPU scale without blocking LCP opacity */
 .hero-el-img {
@@ -752,7 +761,7 @@ body.gsap-ready .timeline-card {
 .hero-el-infocard { animation: heroPop 0.55s var(--ease-expo) forwards 1.05s; }
 
 @keyframes heroPop {
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes heroImgReveal {
