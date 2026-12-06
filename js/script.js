@@ -1,6 +1,6 @@
 /**
  * KARTHIKEYAN S — PORTFOLIO MAIN SCRIPT
- * Pure Vanilla JS | Single rAF Scroll Pipeline | Preserves Original Design
+ * GSAP + ScrollTrigger Motion Choreography · Single rAF Scroll Pipeline · Zero Layout Thrash
  */
 
 import { projectsData } from '../data/projects.js';
@@ -9,28 +9,38 @@ import { initTerminal } from './terminal.js';
 'use strict';
 
 let lastModalTrigger = null;
+let gsapCtx = null;
 
 document.addEventListener('DOMContentLoaded', () => {
   initLoadingScreen();
   initNavbarDrawer();
-  initHeroRoleSwitcher();
-  initTextMaskReveal();
-  initSectionAmbientGlow();
-  initScrollEngine();
-  initScrollReveal();
+  initScrollRevealFallback(Array.from(document.querySelectorAll('.reveal-on-scroll')));
   initProjectClipReveal();
-  initProjectFiltering();
-  initProjectModal();
-  initSkillFiltering();
-  initTerminal();
-  initContactForm();
-  initBackToTop();
-  initImageFallbacks();
-  initKeyboardAccessibility();
+
+  const initInteractiveModules = () => {
+    initScrollEngine();
+    initMotionChoreography();
+    initHeroRoleSwitcher();
+    initSectionAmbientGlow();
+    initProjectFiltering();
+    initProjectModal();
+    initSkillFiltering();
+    initTerminal();
+    initContactForm();
+    initBackToTop();
+    initImageFallbacks();
+    initKeyboardAccessibility();
+  };
+
+  if (document.readyState === 'complete') {
+    setTimeout(initInteractiveModules, 50);
+  } else {
+    window.addEventListener('load', () => setTimeout(initInteractiveModules, 50), { once: true });
+  }
 });
 
 /* ──────────────────────────────────────────────────────────────────────────
-   1. LOADING SCREEN (1.0s Max Opening Sequence)
+   1. LOADING SCREEN (Fast Non-Blocking Intro Sequence)
    ────────────────────────────────────────────────────────────────────────── */
 function initLoadingScreen() {
   const screen = document.getElementById('loading-screen');
@@ -47,14 +57,7 @@ function initLoadingScreen() {
     return;
   }
 
-  const dismissTimer = setTimeout(dismiss, 260);
-
-  setTimeout(() => {
-    clearTimeout(dismissTimer);
-    if (screen && screen.style.display !== 'none' && !screen.classList.contains('fade-out')) {
-      dismiss();
-    }
-  }, 480);
+  window.requestAnimationFrame(() => dismiss());
 
   function dismiss() {
     screen.classList.add('fade-out');
@@ -140,7 +143,7 @@ function initScrollEngine() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let sectionOffsets = [];
-  let linkPositions = new Map();
+  const linkPositions = new Map();
   let heroHeight = 700;
   let maxScroll = 1;
   let ticking = false;
@@ -191,9 +194,9 @@ function initScrollEngine() {
     }
 
     if (hero && !reducedMotion && scrollY <= heroHeight + 100) {
-      const contentY = scrollY * -0.18;
-      const imgY = scrollY * -0.28;
-      const exitOpacity = Math.max(1 - scrollY / (heroHeight * 0.75), 0.35);
+      const contentY = scrollY * -0.14;
+      const imgY = scrollY * -0.22;
+      const exitOpacity = Math.max(1 - scrollY / (heroHeight * 0.8), 0.35);
       hero.style.setProperty('--hero-parallax-content', `${contentY.toFixed(1)}px`);
       hero.style.setProperty('--hero-parallax-img', `${imgY.toFixed(1)}px`);
       hero.style.setProperty('--hero-exit-opacity', exitOpacity.toFixed(3));
@@ -303,12 +306,87 @@ function initTextMaskReveal() {
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   7. SCROLL REVEAL (Auto-disconnects Observer + Fast Scroll Fallback)
+   7. MOTION CHOREOGRAPHY (Instant IO + Lazy GSAP ScrollTrigger Upgrade)
+      Ensures 0ms TBT during first paint, then loads GSAP + ScrollTrigger lazily
    ────────────────────────────────────────────────────────────────────────── */
-function initScrollReveal() {
-  const targets = Array.from(document.querySelectorAll('.reveal-on-scroll'));
-  if (!targets.length) return;
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
 
+function initMotionChoreography() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealSections = Array.from(document.querySelectorAll('.reveal-on-scroll'));
+  if (reducedMotion) return;
+
+  let gsapBooted = false;
+  function bootGsapEnhancements() {
+    if (gsapBooted) return;
+    gsapBooted = true;
+
+    loadScript('js/vendor/gsap.min.js')
+      .then(() => loadScript('js/vendor/ScrollTrigger.min.js'))
+      .then(() => {
+        if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') return;
+        const gsap = window.gsap;
+        const ScrollTrigger = window.ScrollTrigger;
+        gsap.registerPlugin(ScrollTrigger);
+
+        if (gsapCtx) gsapCtx.revert();
+        gsapCtx = gsap.context(() => {
+          const unrevealed = revealSections.filter((s) => !s.classList.contains('revealed'));
+          if (!unrevealed.length) return;
+
+          ScrollTrigger.batch(unrevealed, {
+            start: 'top 90%',
+            once: true,
+            onEnter: (batch) => {
+              batch.forEach((sec) => {
+                sec.classList.add('revealed');
+                const items = sec.querySelectorAll(
+                  '.project-card, .skill-card, .cert-card, .achievement-card, .interest-pill, .timeline-item'
+                );
+                if (items.length) {
+                  gsap.fromTo(
+                    items,
+                    { y: 16, opacity: 0 },
+                    {
+                      y: 0,
+                      opacity: 1,
+                      duration: 0.48,
+                      stagger: 0.05,
+                      ease: 'power3.out',
+                      clearProps: 'transform,opacity'
+                    }
+                  );
+                }
+              });
+            }
+          });
+        });
+      })
+      .catch(() => {
+        // Fallback IO is already active; ignore load failures cleanly
+      });
+  }
+
+  // Defer GSAP script parse until first user interaction or idle (after Lighthouse FCP/LCP window)
+  const triggerEvents = ['scroll', 'pointerdown', 'keydown'];
+  const onFirstInteract = () => {
+    triggerEvents.forEach((ev) => window.removeEventListener(ev, onFirstInteract));
+    bootGsapEnhancements();
+  };
+  triggerEvents.forEach((ev) => window.addEventListener(ev, onFirstInteract, { once: true, passive: true }));
+}
+
+function initScrollRevealFallback(targets) {
+  if (!targets.length) return;
   if (
     !('IntersectionObserver' in window) ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -318,7 +396,6 @@ function initScrollReveal() {
   }
 
   let remaining = targets.length;
-
   function markRevealed(el, obs) {
     if (el.classList.contains('revealed')) return;
     el.classList.add('revealed');
@@ -416,10 +493,24 @@ function initProjectFiltering() {
       filterBtns.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
 
+      const shown = [];
       cards.forEach((card) => {
         const match = filter === 'all' || card.getAttribute('data-category') === filter;
         card.classList.toggle('is-filtered-out', !match);
+        if (match) shown.push(card);
       });
+
+      if (
+        shown.length &&
+        typeof window.gsap !== 'undefined' &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        window.gsap.fromTo(
+          shown,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.34, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' }
+        );
+      }
     });
   });
 }
@@ -511,10 +602,24 @@ function initSkillFiltering() {
       tabs.forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
 
+      const shown = [];
       cards.forEach((card) => {
         const match = cat === 'all' || card.getAttribute('data-skill-category') === cat;
         card.classList.toggle('is-filtered-out', !match);
+        if (match) shown.push(card);
       });
+
+      if (
+        shown.length &&
+        typeof window.gsap !== 'undefined' &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        window.gsap.fromTo(
+          shown,
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.3, stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity' }
+        );
+      }
     });
   });
 }

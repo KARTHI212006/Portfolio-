@@ -33,7 +33,7 @@
   /* Text */
   --text-primary:   #F8FAFC;
   --text-secondary: #94A3B8;
-  --text-tertiary:  #475569;
+  --text-tertiary:  #8B9BB4;
 
   /* Typography */
   --font-body:    'Inter', system-ui, -apple-system, sans-serif;
@@ -673,15 +673,53 @@ ul, ol { list-style: none; }
 .hero-content {
   transform: translateY(var(--hero-parallax-content, 0px));
   opacity: var(--hero-exit-opacity, 1);
-  transition: transform 0.1s ease-out, opacity 0.1s ease-out;
-  will-change: transform, opacity;
 }
 
 .hero-image-col {
   transform: translateY(var(--hero-parallax-img, 0px));
   opacity: var(--hero-exit-opacity, 1);
-  transition: transform 0.1s ease-out, opacity 0.1s ease-out;
-  will-change: transform, opacity;
+}
+
+/* When GSAP is active, let GSAP own entrance transforms/opacity cleanly without CSS keyframe collisions */
+body.gsap-ready .hero-reveal,
+body.gsap-ready .reveal-on-scroll,
+body.gsap-ready .staggered-item,
+body.gsap-ready .project-card,
+body.gsap-ready .skill-card,
+body.gsap-ready .cert-card,
+body.gsap-ready .title-inner,
+body.gsap-ready .section-eyebrow,
+body.gsap-ready .section-subtitle,
+body.gsap-ready .heading-line,
+body.gsap-ready .timeline-marker,
+body.gsap-ready .timeline-card,
+body.gsap-ready .about-card,
+body.gsap-ready .about-info-cards,
+body.gsap-ready .edu-section,
+body.gsap-ready .contact-info-card,
+body.gsap-ready .contact-form-card {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+body.gsap-ready .reveal-on-scroll,
+body.gsap-ready .staggered-item,
+body.gsap-ready .title-inner,
+body.gsap-ready .heading-line,
+body.gsap-ready .section-eyebrow,
+body.gsap-ready .section-subtitle,
+body.gsap-ready .timeline-vertical-line {
+  transition: none;
+}
+
+body.gsap-ready .project-card,
+body.gsap-ready .skill-card,
+body.gsap-ready .cert-card,
+body.gsap-ready .achievement-card,
+body.gsap-ready .interest-pill,
+body.gsap-ready .timeline-card {
+  transition: transform 0.25s var(--ease-expo), border-color 0.22s ease, background-color 0.22s ease;
 }
 
 /* Hero element reveal — each has own delay */
@@ -698,8 +736,12 @@ ul, ol { list-style: none; }
 .hero-el-6   { animation: heroPop 0.6s var(--ease-expo) forwards 0.70s; }
 .hero-el-7   { animation: heroPop 0.6s var(--ease-expo) forwards 0.80s; }
 
-/* Profile image reveal: blur + scale (Req #6) */
-.hero-el-img { animation: heroImgReveal 0.85s var(--ease-expo) forwards 0.30s; }
+/* Profile image reveal: subtle GPU scale without blocking LCP opacity */
+.hero-el-img {
+  opacity: 1;
+  transform: none;
+  animation: heroImgReveal 0.45s var(--ease-expo) both;
+}
 
 /* Floating badges */
 .hero-badge-1 { animation: heroPop 0.5s var(--ease-expo) forwards 0.60s; }
@@ -714,8 +756,8 @@ ul, ol { list-style: none; }
 }
 
 @keyframes heroImgReveal {
-  from { opacity: 0; transform: scale(0.95); }
-  to   { opacity: 1; transform: scale(1); }
+  from { transform: scale(0.97); }
+  to   { transform: scale(1); }
 }
 
 /* Welcome Pill */
@@ -1158,7 +1200,8 @@ ul, ol { list-style: none; }
 
 .info-icon { font-size: 1.5rem; flex-shrink: 0; }
 
-.info-details h4 { font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.12rem; }
+.info-details h4,
+.info-details h3 { font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.12rem; }
 .info-details p  { font-size: 0.8rem; color: var(--text-secondary); }
 
 /* Education sub-section (Card 3: translateY reveal) */
@@ -2134,8 +2177,12 @@ ul, ol { list-style: none; }
     background: var(--gradient);
   }
 
-  /* Disable ambient bg animation for mobile performance */
-  .bg-purple-glow, .bg-cyan-glow, .bg-blue-glow, .bg-grid { animation: none; }
+  /* Disable continuous decorative ambient animations on mobile for 60fps touch scrolling */
+  .bg-purple-glow, .bg-cyan-glow, .bg-blue-glow, .bg-grid,
+  .profile-glow-aura, .profile-gradient-border, .hero-name,
+  .animated-border-card::before, .footer-gradient-line {
+    animation: none;
+  }
 
   .projects-grid,
   .certificates-grid {

@@ -32,7 +32,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <!-- Stylesheet -->
+  <!-- Stylesheet & LCP Preload -->
+  <link rel="preload" as="image" href="assets/images/profile.webp" fetchpriority="high">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -55,7 +56,7 @@
     <div class="loader-inner">
       <div class="loader-logo">K</div>
       <div class="loader-name-mask">
-        <h1 class="loader-name">KARTHIKEYAN S</h1>
+        <p class="loader-name">KARTHIKEYAN S</p>
       </div>
       <p class="loader-motto">CODE. CREATE. INNOVATE.</p>
     </div>
@@ -68,7 +69,7 @@
     <div class="container nav-container">
 
       <!-- Brand -->
-      <a href="#home" class="nav-brand" aria-label="Karthikeyan S – Home">
+      <a href="#home" class="nav-brand">
         <div class="nav-badge-logo">K</div>
         <div class="nav-brand-info">
           <span class="nav-brand-name">KARTHIKEYAN S</span>
@@ -196,10 +197,12 @@
               <div class="profile-glow-aura"></div>
               <div class="profile-gradient-border">
                 <div class="profile-glass-inner">
-                  <img src="assets/images/profile.jpg"
+                  <img src="assets/images/profile.webp"
+                       onerror="this.onerror=null;this.src='assets/images/profile.jpg';"
                        alt="KARTHIKEYAN S – AI and Software Developer"
                        class="profile-photo"
                        loading="eager"
+                       fetchpriority="high"
                        width="280" height="340">
                 </div>
               </div>
@@ -222,7 +225,7 @@
               <div class="pic-row">
                 <div class="pic-avatar" aria-hidden="true">K</div>
                 <div class="pic-text">
-                  <h4 class="pic-name">KARTHIKEYAN S</h4>
+                  <p class="pic-name">KARTHIKEYAN S</p>
                   <p class="pic-role">Java Developer | Full Stack Developer</p>
                 </div>
               </div>
@@ -312,28 +315,28 @@
             <div class="glass-card info-mini-card staggered-item" style="--delay: 0.08s">
               <div class="info-icon">🎓</div>
               <div class="info-details">
-                <h4>EDUCATION</h4>
+                <h3>EDUCATION</h3>
                 <p>B.E. CSE (2023 – 2027) • CGPA 8.94</p>
               </div>
             </div>
             <div class="glass-card info-mini-card staggered-item" style="--delay: 0.14s">
               <div class="info-icon">📍</div>
               <div class="info-details">
-                <h4>LOCATION</h4>
+                <h3>LOCATION</h3>
                 <p>Salem, Tamil Nadu, India</p>
               </div>
             </div>
             <div class="glass-card info-mini-card staggered-item" style="--delay: 0.20s">
               <div class="info-icon">⚡</div>
               <div class="info-details">
-                <h4>CURRENT FOCUS</h4>
+                <h3>CURRENT FOCUS</h3>
                 <p>Java Full Stack, MySQL &amp; AI Workflows</p>
               </div>
             </div>
             <div class="glass-card info-mini-card staggered-item" style="--delay: 0.26s">
               <div class="info-icon">🎯</div>
               <div class="info-details">
-                <h4>CAREER GOAL</h4>
+                <h3>CAREER GOAL</h3>
                 <p>AI Engineer at Google</p>
               </div>
             </div>
@@ -540,7 +543,8 @@
           <div class="glass-card project-card staggered-item" data-category="web" style="--delay: 0.08s">
             <div class="project-img-wrapper">
               <span class="project-badge">PROJECT 01</span>
-              <img src="assets/images/gamevault.jpg"
+              <img src="assets/images/gamevault.webp"
+                   onerror="this.onerror=null;this.src='assets/images/gamevault.jpg';"
                    alt="GameVault – Responsive Gaming Discovery Web Application"
                    class="project-img"
                    loading="lazy"
@@ -617,7 +621,8 @@
           <div class="glass-card project-card staggered-item" data-category="java" style="--delay: 0.24s">
             <div class="project-img-wrapper">
               <span class="project-badge">PROJECT 03</span>
-              <img src="assets/images/gamevault.jpg"
+              <img src="assets/images/gamevault.webp"
+                   onerror="this.onerror=null;this.src='assets/images/gamevault.jpg';"
                    alt="Bus Booking Management System – Java Application"
                    class="project-img"
                    loading="lazy"
