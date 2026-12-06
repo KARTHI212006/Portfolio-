@@ -1,89 +1,44 @@
-# Karthikeyan S — Developer Portfolio
+# Karthikeyan S. — Software Developer Portfolio
 
-<p align="center">
-  <strong>Java Full Stack Developer · B.E. Computer Science & Engineering</strong><br />
-  Building practical software projects and growing one commit at a time.
-</p>
+Personal portfolio of **Karthikeyan S.**, Software Developer and final-year B.E. Computer Science & Engineering student (2027) from Salem, Tamil Nadu.
 
-<p align="center">
-  <a href="https://s-karthikeyan-portfolio.vercel.app/">Live Portfolio</a> ·
-  <a href="https://www.linkedin.com/in/karthikeyan-s-467313382/">LinkedIn</a> ·
-  <a href="https://github.com/KARTHI212006">GitHub Profile</a>
-</p>
+**Live:** https://s-karthikeyan-portfolio.vercel.app
 
----
+## Stack
 
-## Overview
+| Area | Choice | Why |
+| --- | --- | --- |
+| Framework | Next.js 15 (App Router, static export) | Fast static HTML, no server needed |
+| UI | React 19, TypeScript, Tailwind CSS 3 | Typed components, single token system |
+| Motion | GSAP + ScrollTrigger | One animation library; transform/opacity only |
+| Type | Geist Sans / Geist Mono, self-hosted Latin subsets in `app/fonts` | ~43 kB total, no external requests |
+| Icons | lucide-react | Tree-shaken SVG icons |
 
-This repository contains the source code for my personal developer portfolio. It presents my background, technical interests, projects, education, and certificates in one place.
+## Structure
 
-**Live website:** https://s-karthikeyan-portfolio.vercel.app/
+```
+app/            layout (metadata, JSON-LD), page, global styles
+components/     one file per section + loader, nav, motion
+lib/data.ts     ALL content — edit text here, not in components
+public/         images (WebP), certificates, résumé PDF, OG image
+```
 
-## Technology Stack
+## Content rules
 
-| Area | Technologies |
-| --- | --- |
-| Framework | Next.js 15, React 19 |
-| Language | TypeScript |
-| Styling | Tailwind CSS 3 |
-| Animation | GSAP, ScrollTrigger |
-| UI | Radix Dialog |
-| Fonts | Inter, Space Grotesk |
-| Deployment | Vercel |
+Every claim in `lib/data.ts` is backed by the résumé, a certificate image, a public repository, or the owner's confirmation. Missing details are labelled as such — never invented.
 
-## Run Locally
-
-### Prerequisites
-
-- Node.js and npm
-- Git
-
-### Installation
+## Scripts
 
 ```bash
-git clone https://github.com/KARTHI212006/Portfolio-.git
-cd Portfolio-
 npm install
-npm run dev
+npm run dev     # http://localhost:3000
+npm run build   # static export to /out
 ```
 
-Open http://localhost:3000 in your browser.
+## Contact form
 
-### Production Build
+There is no backend. The form validates input and opens the visitor's email app with a pre-filled message. To add stored submissions later, add a serverless route or a form service and keep credentials in Vercel environment variables (never in client code).
 
-```bash
-npm run build
-npm run serve
-```
+## Design
 
-The project is configured for static export. The production output is generated in the `out/` directory.
-
-## Project Content
-
-Most portfolio content is maintained in `lib/data.ts`, including profile details, skills, projects, certificates, and education.
-
-Other useful locations:
-
-- `public/resume/KARTHIKEYAN_S_RESUME.pdf` — résumé download asset.
-- `public/og.png` — social sharing preview.
-- `public/images/` — portfolio and project imagery.
-
-## Accessibility & Motion
-
-- Includes a skip link and visible keyboard focus styles.
-- Navigation and dialogs are designed for keyboard interaction.
-- Motion respects the visitor's reduced-motion preference.
-- Animation effects are implemented with GSAP and cleaned up when components unmount.
-
-## Author
-
-**Karthikeyan S**  
-B.E. Computer Science & Engineering · Expected 2027
-
-- Portfolio: https://s-karthikeyan-portfolio.vercel.app/
-- LinkedIn: https://www.linkedin.com/in/karthikeyan-s-467313382/
-- GitHub: https://github.com/KARTHI212006
-
----
-
-<p align="center">Learn consistently. Build thoughtfully. Improve every day.</p>
+"Graphite / Signal": graphite neutrals with a single lime signal accent, oversized Geist display type, a static CSS perspective grid in the hero, line-reveal headings, and a scroll-stacked project showcase. The hero entrance is pure CSS so content paints on the first frame; the load indicator is a 2px CSS bar that never covers content. Motion is skipped for `prefers-reduced-motion`.

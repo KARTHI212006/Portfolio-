@@ -1,14 +1,14 @@
-import { ArrowUp } from "lucide-react";
+import { profile } from "@/lib/data";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-ink py-8">
-      <div className="container-x flex flex-col items-start justify-between gap-4 text-sm text-muted sm:flex-row sm:items-center">
-        <p>© 2026 Karthikeyan S. Salem, Tamil Nadu, India.</p>
-        <a href="#home" className="inline-flex min-h-[44px] items-center gap-2 hover:text-fg">
-          Back to top
-          <ArrowUp className="h-4 w-4" aria-hidden="true" />
-        </a>
+    <footer className="border-t border-edge bg-void">
+      <div className="frame flex flex-col gap-4 py-8 text-sm text-dim sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          © {new Date().getFullYear()} {profile.name} · {profile.title}
+        </p>
+        <p className="font-mono text-xs">Built by hand with Next.js</p>
+        <a href="#top" className="link-u w-fit text-text">Back to top ↑</a>
       </div>
     </footer>
   );

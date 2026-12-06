@@ -1,11 +1,11 @@
 {
-  "name": "Karthikeyan S | Java & Full Stack Developer",
+  "name": "Karthikeyan S. \u2014 Software Developer",
   "short_name": "Karthikeyan S",
-  "description": "Portfolio of Karthikeyan S, a Java and Full Stack Developer and AI enthusiast from Salem, Tamil Nadu.",
+  "description": "Portfolio of Karthikeyan S., Software Developer from Salem, Tamil Nadu.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0B0E",
-  "theme_color": "#0B0B0E",
+  "background_color": "#0B0C0F",
+  "theme_color": "#0B0C0F",
   "icons": [
     {
       "src": "/favicon.svg",

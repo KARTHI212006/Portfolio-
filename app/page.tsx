@@ -1,42 +1,39 @@
-import Navbar from "@/components/navbar";
+import Loader from "@/components/loader";
+import Nav from "@/components/nav";
 import Hero from "@/components/hero";
 import About from "@/components/about";
 import Skills from "@/components/skills";
+import Work from "@/components/work";
 import Experience from "@/components/experience";
-import Projects from "@/components/projects";
+import Credentials from "@/components/credentials";
+import GitHubStrip from "@/components/github";
 import Contact from "@/components/contact";
 import Footer from "@/components/footer";
-import Curve from "@/components/curve";
-import SiteMotion from "@/components/site-motion";
-import CinematicIntro from "@/components/cinematic-intro";
+import Motion from "@/components/motion";
 
 export default function Home() {
   return (
     <>
-      <CinematicIntro />
+      <Loader />
       <a
         href="#main"
-        className="sr-only z-[80] rounded-full bg-fg px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[90] rounded-full bg-signal px-4 py-2 text-signal-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
-      <Navbar />
+      <Nav />
       <main id="main">
         <Hero />
-        {/* red -> dark */}
-        <Curve topClass="text-red-deep" bottomClass="bg-ink" />
         <About />
         <Skills />
-        {/* dark -> light */}
-        <Curve topClass="text-ink" bottomClass="bg-paper" />
+        <Work />
         <Experience />
-        {/* light -> dark */}
-        <Curve topClass="text-paper" bottomClass="bg-ink" />
-        <Projects />
+        <Credentials />
+        <GitHubStrip />
         <Contact />
       </main>
       <Footer />
-      <SiteMotion />
+      <Motion />
     </>
   );
 }
