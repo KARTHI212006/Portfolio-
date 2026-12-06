@@ -30,7 +30,7 @@ Motto: <span class="cmd-purple">CODE. CREATE. INNOVATE.</span>`,
     about: `<span class="cmd-title">EDUCATION & BACKGROUND</span>
 Degree: B.E. Computer Science and Engineering (2023 - 2027)
 College: M.P. Nachimuthu M. Jaganathan Engineering College, Erode
-CGPA: 7.94 / 10
+CGPA: 8.94 / 10
 Schooling: Sengunthar Matric Higher Sec School, Salem`,
 
     skills: `<span class="cmd-title">TECHNICAL ECOSYSTEM</span>

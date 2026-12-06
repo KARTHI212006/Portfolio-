@@ -131,8 +131,7 @@ ul, ol { list-style: none; }
   background: radial-gradient(ellipse at center,
     rgba(124, 58, 237, 0.14) 0%, transparent 65%);
   border-radius: 50%;
-  animation: ambientFloat 24s ease-in-out infinite;
-  transition: transform 1.2s var(--ease-expo), opacity 1.2s ease;
+  transition: transform 0.9s var(--ease-expo), opacity 0.9s ease;
 }
 
 /* Cyan glow — bottom right */
@@ -144,8 +143,7 @@ ul, ol { list-style: none; }
   background: radial-gradient(ellipse at center,
     rgba(34, 211, 238, 0.09) 0%, transparent 65%);
   border-radius: 50%;
-  animation: ambientFloat 20s ease-in-out infinite reverse;
-  transition: transform 1.2s var(--ease-expo), opacity 1.2s ease;
+  transition: transform 0.9s var(--ease-expo), opacity 0.9s ease;
 }
 
 /* Blue glow — center ambient */
@@ -157,8 +155,7 @@ ul, ol { list-style: none; }
   background: radial-gradient(ellipse at center,
     rgba(37, 99, 235, 0.08) 0%, transparent 65%);
   border-radius: 50%;
-  animation: ambientFloat 28s ease-in-out infinite 4s;
-  transition: transform 1.2s var(--ease-expo), opacity 1.2s ease;
+  transition: transform 0.9s var(--ease-expo), opacity 0.9s ease;
 }
 
 /* Section-specific subtle ambient shifts (Req #30) */
@@ -173,13 +170,13 @@ ul, ol { list-style: none; }
   66%      { transform: translate(-14px, -20px) scale(0.97); }
 }
 
-/* Dot grid — subtle slow opacity pulse (Req #32) */
+/* Dot grid */
 .bg-grid {
   position: absolute;
   inset: 0;
   background-image: radial-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px);
   background-size: 40px 40px;
-  animation: gridPulse 8s ease-in-out infinite;
+  opacity: 0.85;
 }
 
 @keyframes gridPulse {
@@ -188,25 +185,23 @@ ul, ol { list-style: none; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   6. GLASS CARD
+   6. GLASS CARD (GPU-friendly elevated translucency without per-card blur lag)
    ───────────────────────────────────────────────────────────────────────── */
 .glass-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(15, 23, 42, 0.84);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   transition:
-    transform 0.32s var(--ease-expo),
-    border-color 0.28s ease,
-    box-shadow 0.32s var(--ease-expo),
-    background 0.28s ease;
+    transform 0.28s var(--ease-expo),
+    border-color 0.24s ease,
+    background 0.24s ease;
 }
 
-.glass-card:hover {
-  background: var(--bg-card-h);
-  border-color: rgba(34, 211, 238, 0.25);
-  box-shadow: 0 10px 40px rgba(124, 58, 237, 0.08), 0 4px 16px rgba(0,0,0,0.4);
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover {
+    background: rgba(15, 23, 42, 0.94);
+    border-color: rgba(34, 211, 238, 0.25);
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -296,20 +291,17 @@ ul, ol { list-style: none; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   9. SCROLL REVEAL (Req #11: Opacity + TranslateY(35px) + Blur(4px) → 600-800ms)
+   9. SCROLL REVEAL (GPU Opacity + TranslateY — Zero Blur Rasterization)
    ───────────────────────────────────────────────────────────────────────── */
 .reveal-on-scroll {
   opacity: 0;
-  transform: translateY(35px);
-  filter: blur(4px);
-  transition: opacity 0.7s var(--ease-expo), transform 0.7s var(--ease-expo), filter 0.7s var(--ease-expo);
-  will-change: opacity, transform, filter;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.52s var(--ease-expo), transform 0.52s var(--ease-expo);
 }
 
 .reveal-on-scroll.revealed {
   opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Staggered children */
@@ -443,7 +435,7 @@ ul, ol { list-style: none; }
   align-items: center;
   justify-content: center;
   background: var(--bg-deep);
-  transition: opacity 0.28s ease, visibility 0.28s ease;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
 #loading-screen.fade-out { opacity: 0; visibility: hidden; }
@@ -722,8 +714,8 @@ ul, ol { list-style: none; }
 }
 
 @keyframes heroImgReveal {
-  from { opacity: 0; transform: scale(0.94); filter: blur(8px); }
-  to   { opacity: 1; transform: scale(1);    filter: blur(0); }
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
 /* Welcome Pill */
@@ -1336,24 +1328,30 @@ ul, ol { list-style: none; }
 
 .project-card {
   display: flex; flex-direction: column; overflow: hidden;
-  opacity: 0; transform: translateY(22px);
+  opacity: 0; transform: translate3d(0, 18px, 0);
   transition:
-    opacity 0.65s var(--ease-expo) var(--delay, 0ms),
-    transform 0.65s var(--ease-expo) var(--delay, 0ms),
-    border-color 0.3s ease, box-shadow 0.35s ease;
+    opacity 0.48s var(--ease-expo) var(--delay, 0ms),
+    transform 0.48s var(--ease-expo) var(--delay, 0ms),
+    border-color 0.24s ease;
 }
 
 .reveal-on-scroll.revealed .project-card {
-  opacity: 1; transform: translateY(0);
+  opacity: 1; transform: translate3d(0, 0, 0);
 }
 
-.project-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(124, 58, 237, 0.32);
-  box-shadow: 0 16px 48px rgba(124, 58, 237, 0.12);
+.project-card.is-filtered-out,
+.skill-card.is-filtered-out {
+  display: none !important;
 }
 
-/* Project Image Clip Reveal (Req #17: inset 0 100% 0 0 -> inset 0 0 0 0, 700ms) */
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover {
+    transform: translate3d(0, -4px, 0);
+    border-color: rgba(124, 58, 237, 0.36);
+  }
+}
+
+/* Project Image Smooth GPU Reveal (No clip-path repaint lag) */
 .project-img-wrapper {
   position: relative;
   width: 100%; height: 200px;
@@ -1367,21 +1365,27 @@ ul, ol { list-style: none; }
   position: absolute; inset: 0;
   background: linear-gradient(180deg, transparent 50%, rgba(2, 8, 23, 0.5) 100%);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.28s ease;
   pointer-events: none;
 }
-
-.project-card:hover .project-img-wrapper::after { opacity: 1; }
 
 .project-img {
   width: 100%; height: 100%;
   object-fit: cover;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.7s var(--ease-expo) 0.12s, transform 0.38s ease;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.45s var(--ease-expo) 0.08s, transform 0.45s var(--ease-expo);
 }
 
-.project-img-wrapper.clip-revealed .project-img { clip-path: inset(0 0 0 0); }
-.project-card:hover .project-img { transform: scale(1.04); }
+.project-img-wrapper.clip-revealed .project-img {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover .project-img-wrapper::after { opacity: 1; }
+  .project-card:hover .project-img { transform: scale(1.04); }
+}
 
 /* Project Number/Badge Animation (Req #19: slide upward) */
 .project-badge {
@@ -1718,6 +1722,7 @@ ul, ol { list-style: none; }
 .modal-close-btn:hover { color: var(--cyan); transform: scale(1.1); }
 
 .modal-img   { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: var(--r-sm); margin-bottom: 0.75rem; }
+.modal-img:not([src]) { display: none; }
 .modal-caption { font-size: 0.875rem; color: var(--text-secondary); text-align: center; }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -2130,7 +2135,12 @@ ul, ol { list-style: none; }
   }
 
   /* Disable ambient bg animation for mobile performance */
-  .bg-purple-glow, .bg-cyan-glow { animation: none; }
+  .bg-purple-glow, .bg-cyan-glow, .bg-blue-glow, .bg-grid { animation: none; }
+
+  .projects-grid,
+  .certificates-grid {
+    grid-template-columns: 1fr;
+  }
 
   /* Timeline */
   .timeline        { padding-left: 0; }
@@ -2153,6 +2163,7 @@ ul, ol { list-style: none; }
   .scroll-hint   { display: none; }
   .goal-card     { padding: 2.25rem 1.25rem; }
   .profile-frame { width: 200px; height: 250px; }
+  .pmodal-content { width: 95%; padding: 1.5rem 1.25rem; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
