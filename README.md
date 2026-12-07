@@ -10,7 +10,7 @@ Personal Software Developer portfolio of **Karthikeyan S.** (`B.E. Computer Scie
 ## Visual Direction & Key Features
 
 - **Askane-Inspired Warm Editorial Palette:** Warm White (`#F5F3EE`) & Clean White (`#FFFFFF`) surfaces paired with Charcoal (`#252525`) typography and high-contrast showcase sections (`Selected Works`, `Contact`, `Footer`), accented selectively with Warm Orange (`#F07845`) and Soft Pink (`#E85D86`).
-- **Interactive Classical Bust Hero:** Marble Hellenic bust centerpiece featuring `gsap.quickTo` 3D tilt/parallax, anatomical perimeter particle dynamics on `<canvas>`, a desktop circular liquid-glass magnification lens (`feTurbulence` / `feDisplacementMap`), and a lightweight static fallback on mobile/touch & `prefers-reduced-motion`.
+- **Editorial Featured Spotlight Hero:** Clean light-ground introduction paired with the featured project spotlight card, GSAP `ScrollTrigger` reveals, bounded pointer parallax, and `prefers-reduced-motion` parity.
 - **Interactive Showcase & Credentials:** Filterable project case studies (`Radix Dialog`) with liquid-glass hover preview lens, selectable capability cards, verified certificate modals, and an API-backed contact form (`POST /api/contact`).
 
 ---

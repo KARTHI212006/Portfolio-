@@ -1,6 +1,17 @@
+import Image from "next/image";
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { CGPA, personalInfo } from "@/lib/data";
-import HeroStatue from "@/components/hero-statue";
+
+const spotlightProject = {
+  src: "/images/gamevault-hero.webp",
+  alt: "GameVault project preview",
+  badge: "01 · Featured Build",
+  title: "GameVault",
+  category: "Responsive Web Platform",
+  tech: "JavaScript · CSS3 · Vercel",
+  summary:
+    "Curated gaming directory featuring dynamic category filtering, responsive UI states and production deployment.",
+};
 
 export default function Hero() {
   return (
@@ -9,7 +20,7 @@ export default function Hero() {
       aria-labelledby="hero-title"
       className="relative flex min-h-[100dvh] items-center overflow-x-clip bg-[#F5F3EE] pb-16 pt-28 text-[#252525] sm:pb-24 sm:pt-32"
     >
-      {/* Subtle warm editorial corner tint (restrained, zero neon) */}
+      {/* Subtle warm editorial corner tint (preserved Warm Orange & Soft Pink palette) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 right-[-6%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(240,120,69,0.09)_0%,rgba(232,93,134,0.04)_48%,transparent_72%)]"
@@ -36,7 +47,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-14">
           {/* Left Column: Editorial Introduction */}
           <div className="max-w-2xl">
             <p
@@ -120,9 +131,70 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right Column: Interactive Greek Marble Bust & Particle Lens */}
-          <div data-reveal className="relative flex justify-center lg:justify-end">
-            <HeroStatue />
+          {/* Right Column: Restored Original Architectural Spotlight Card */}
+          <div data-reveal className="hidden lg:block">
+            <div
+              data-parallax
+              data-depth="0.7"
+              className="relative ml-auto w-full max-w-[350px] xl:max-w-[370px]"
+            >
+              <a
+                href="#projects"
+                className="card-editorial group relative block overflow-hidden p-3.5 hover:-translate-y-1 hover:border-[#F07845]/55 hover:shadow-editorial-hover"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#252525]">
+                  <Image
+                    src={spotlightProject.src}
+                    alt={spotlightProject.alt}
+                    fill
+                    priority
+                    sizes="(min-width: 1280px) 350px, 320px"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#252525]/80 via-transparent to-transparent" />
+                  <span className="label absolute bottom-2.5 left-2.5 rounded-full border border-white/20 bg-[#252525]/85 px-2.5 py-1 font-mono text-[10px] text-[#F5F3EE]">
+                    {spotlightProject.badge}
+                  </span>
+                </div>
+                <div className="px-1.5 pb-1 pt-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-heading text-base font-semibold text-[#252525] transition-colors group-hover:text-[#F07845]">
+                        {spotlightProject.title}
+                      </p>
+                      <p className="mt-0.5 font-sans text-xs text-[#77766F]">
+                        {spotlightProject.category}
+                      </p>
+                    </div>
+                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#252525]/12 text-[#F07845] transition-colors group-hover:border-[#F07845]">
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </div>
+                  </div>
+                  <p className="mt-2 font-sans text-xs leading-relaxed text-[#4D4C46]">
+                    {spotlightProject.summary}
+                  </p>
+                  <div className="mt-3.5 flex items-center justify-between border-t border-[#252525]/10 pt-2.5 font-mono text-[11px] text-[#77766F]">
+                    <span className="font-medium text-[#F07845]">{spotlightProject.tech}</span>
+                    <span className="text-[#252525]/60 transition-colors group-hover:text-[#252525]">
+                      Case Study →
+                    </span>
+                  </div>
+                </div>
+              </a>
+
+              {/* Subtle glance indicator */}
+              <div className="mt-3 flex items-center justify-between px-1 text-xs text-[#77766F]">
+                <span className="font-mono text-[11px] tracking-wider text-[#F07845]">
+                  01 OF 05 BUILDS
+                </span>
+                <a
+                  href="#projects"
+                  className="font-mono text-[11px] text-[#77766F] transition-colors hover:text-[#252525]"
+                >
+                  View All Work ↓
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>

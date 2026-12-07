@@ -328,10 +328,10 @@ export const projectsList: ProjectItem[] = [
     category: "Web Development",
     shortDesc: "This website: a responsive Next.js portfolio featuring interactive motion design and Vercel serverless contact delivery.",
     problem: "Recruiters need to find projects, skills, certificates and the resume quickly on any device.",
-    solution: "Built a modern Next.js App Router portfolio with interactive canvas particle motion, GSAP scroll choreography, liquid-glass previews, and Prisma-backed contact dispatch.",
+    solution: "Built a modern Next.js App Router portfolio with GSAP ScrollTrigger choreography, liquid-glass project previews, and Prisma-backed contact dispatch.",
     features: [
       "Floating navigation with active-section highlighting and an accessible mobile menu",
-      "Interactive classical statue & particle hero with liquid-glass cursor lens and mobile fallback",
+      "Editorial featured project spotlight hero with subtle pointer parallax and mobile parity",
       "GSAP and ScrollTrigger reveals with reduced-motion support",
       "Project case-study dialogs, interactive skills cards, and database-backed contact API",
     ],
