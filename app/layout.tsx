@@ -4,9 +4,9 @@ import "@fontsource-variable/space-grotesk";
 import "./globals.css";
 
 const SITE_URL = "https://s-karthikeyan-portfolio.vercel.app";
-const TITLE = "Karthikeyan S | Java Full Stack Developer";
+const TITLE = "Karthikeyan S. | Software Developer";
 const DESCRIPTION =
-  "Portfolio of Karthikeyan S, a final-year Computer Science student from Salem building Java Full Stack projects with MySQL and modern web interfaces. Open to internships and entry-level roles.";
+  "Portfolio of Karthikeyan S., a Software Developer and B.E. Computer Science student from Salem building Java, MySQL backend systems, IoT prototypes, and modern web applications.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -14,23 +14,23 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: [
     "Karthikeyan S",
-    "Java Full Stack Developer",
-    "Java Developer",
-    "Full Stack Developer",
-    "AI Enthusiast",
+    "Software Developer",
+    "Java",
+    "MySQL",
+    "Web Development",
     "Portfolio",
     "Computer Science Student",
     "Salem",
   ],
-  authors: [{ name: "Karthikeyan S" }],
-  creator: "Karthikeyan S",
+  authors: [{ name: "Karthikeyan S." }],
+  creator: "Karthikeyan S.",
   alternates: { canonical: "/" },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
     url: SITE_URL,
-    siteName: "Karthikeyan S Portfolio",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Karthikeyan S, Java Full Stack Developer" }],
+    siteName: "Karthikeyan S. — Software Developer",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Karthikeyan S., Software Developer" }],
     locale: "en_IN",
     type: "website",
   },
@@ -46,24 +46,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090506",
+  themeColor: "#F5F3EE",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <head>
-        {/* Marks that JS is running so reveals and the intro video may hide content briefly.
-            If the animation scripts have not started after 4s, .no-motion makes everything visible. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "document.documentElement.classList.add('js');window.__pageStart=Date.now();setTimeout(function(){if(!window.__motionReady)document.documentElement.classList.add('no-motion')},4000)",
-          }}
-        />
-      </head>
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

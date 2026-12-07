@@ -81,8 +81,8 @@ export interface CertificateItem {
 export const personalInfo: PersonalInfo = {
   name: "KARTHIKEYAN S",
   gradientWordmark: "KARTHIKEYAN S",
-  role: "Java Full Stack Developer",
-  roles: ["Java Full Stack Developer"],
+  role: "Software Developer",
+  roles: ["Software Developer"],
   location: "Salem, Tamil Nadu, India",
   email: "karthikeyankarthikeyan1710@gmail.com",
   github: "https://github.com/KARTHI212006",
@@ -326,22 +326,22 @@ export const projectsList: ProjectItem[] = [
     badge: "WEB & MOTION",
     title: "Developer Portfolio",
     category: "Web Development",
-    shortDesc: "This website: a responsive Next.js portfolio exported as static files and deployed on Vercel.",
+    shortDesc: "This website: a responsive Next.js portfolio featuring interactive motion design and Vercel serverless contact delivery.",
     problem: "Recruiters need to find projects, skills, certificates and the resume quickly on any device.",
-    solution: "Built a static Next.js site with a scroll-scrubbed video intro, GSAP scroll animations that respect reduced-motion settings, and links to the real repositories.",
+    solution: "Built a modern Next.js App Router portfolio with interactive canvas particle motion, GSAP scroll choreography, liquid-glass previews, and Prisma-backed contact dispatch.",
     features: [
       "Floating navigation with active-section highlighting and an accessible mobile menu",
-      "A scroll-scrubbed intro video driven by GSAP ScrollTrigger, with reduced-motion and data-saver fallbacks",
+      "Interactive classical statue & particle hero with liquid-glass cursor lens and mobile fallback",
       "GSAP and ScrollTrigger reveals with reduced-motion support",
-      "Project case-study dialogs and a contact form that opens your email app",
+      "Project case-study dialogs, interactive skills cards, and database-backed contact API",
     ],
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP", "Vercel"],
     result: "",
-    myContribution: "Design, front-end implementation, animation and deployment.",
+    myContribution: "Design, front-end implementation, motion architecture, and deployment.",
     githubUrl: "https://github.com/KARTHI212006/Portfolio-",
     liveUrl: "https://s-karthikeyan-portfolio.vercel.app/",
     image: "/images/portfolio.jpg",
-    highlights: [{ value: "Static", label: "Next.js export hosted on Vercel" },{ value: "GSAP", label: "ScrollTrigger scroll motion" },{ value: "3", label: "Layouts checked: desktop, tablet, mobile" }],
+    highlights: [{ value: "Next.js", label: "App Router architecture on Vercel" },{ value: "GSAP", label: "GPU-composited ScrollTrigger motion" },{ value: "3", label: "Layouts verified: desktop, tablet, mobile" }],
   },
 ];
 
@@ -399,7 +399,7 @@ export const certificatesList: CertificateItem[] = [
 
 export const careerGoal = {
   title: "Current Career Goal",
-  statement: "Building strong expertise in Java Full Stack Development and Artificial Intelligence, with a long-term goal of becoming an AI Engineer.",
+  statement: "Building strong expertise in Software Development and Artificial Intelligence, with a long-term goal of becoming an AI Engineer.",
   supportingText: "Dedicated to mastering robust backend systems, relational databases, and modern web architectures while integrating intelligent AI workflows to solve real-world problems.",
 };
 

@@ -32,7 +32,7 @@ const tocItems = [
   {
     num: "05",
     label: "Tools & Technologies",
-    desc: "Git, Linux, Vercel, Prompt Engineering & AI Acceleration",
+    desc: "Git, Vercel, Arduino Hardware & AI Workflow Acceleration",
     href: "#tools",
     tag: "Workflow",
   },
@@ -50,52 +50,57 @@ export default function TableOfContents() {
     <section
       id="index"
       aria-label="Table of Contents"
-      className="relative scroll-mt-24 border-t border-white/10 bg-transparent py-20 sm:py-24"
+      className="relative scroll-mt-24 border-t border-[#252525]/10 bg-[#F5F3EE] py-20 text-[#252525] sm:py-24"
     >
       <div className="container-x relative z-10">
-        <div data-reveal className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end">
+        <div
+          data-reveal
+          className="flex flex-col justify-between gap-4 border-b border-[#252525]/12 pb-6 sm:flex-row sm:items-end"
+        >
           <div>
-            <p className="label text-[#C5A880] tracking-editorial text-[11px]">
+            <p className="label text-[11px] tracking-editorial text-[#F07845]">
               00 / Publication Index
             </p>
-            <h2 className="display mt-2 text-3xl sm:text-4xl lg:text-5xl text-fg">
-              Table of <span className="display-soft">Contents</span>
+            <h2 className="display mt-2 text-3xl text-[#252525] sm:text-4xl lg:text-5xl">
+              Table of <span className="askane-accent-text">Contents</span>
             </h2>
           </div>
-          <p className="max-w-md text-xs sm:text-sm text-muted font-sans">
-            A structured architectural index of backend systems, academic milestones, and engineering credentials.
+          <p className="max-w-md font-sans text-xs text-[#77766F] sm:text-sm">
+            A structured architectural index of software systems, academic milestones, and verified credentials.
           </p>
         </div>
 
-        <nav aria-label="Sections index" className="mt-8 divide-y divide-white/10 border-b border-white/10">
+        <nav
+          aria-label="Sections index"
+          className="mt-8 divide-y divide-[#252525]/10 rounded-2xl border border-[#252525]/10 bg-[#FFFFFF] px-4 shadow-editorial sm:px-7"
+        >
           {tocItems.map((item) => (
             <a
               key={item.num}
               href={item.href}
               data-reveal
-              className="group flex flex-col justify-between gap-3 py-5 transition-all duration-300 hover:bg-white/[0.02] sm:flex-row sm:items-center sm:py-6"
+              className="group flex flex-col justify-between gap-3 py-5 transition-colors hover:bg-[#F5F3EE]/60 sm:flex-row sm:items-center sm:px-3 sm:py-6"
             >
               <div className="flex items-baseline gap-4 sm:gap-6">
-                <span className="font-mono text-xs sm:text-sm text-[#C5A880] group-hover:text-white transition-colors">
+                <span className="font-mono text-xs text-[#F07845] transition-transform duration-200 group-hover:translate-x-0.5 sm:text-sm">
                   [{item.num}]
                 </span>
                 <div>
-                  <h3 className="font-heading text-lg sm:text-xl font-semibold tracking-tight text-[#F4EFEA] group-hover:text-[#C5A880] transition-colors">
+                  <h3 className="font-heading text-lg font-semibold tracking-tight text-[#252525] transition-colors group-hover:text-[#F07845] sm:text-xl">
                     {item.label}
                   </h3>
-                  <p className="mt-1 text-xs sm:text-sm text-muted/80 font-sans">
-                    {item.desc}
-                  </p>
+                  <p className="mt-0.5 font-sans text-xs text-[#77766F] sm:text-sm">{item.desc}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 pl-8 sm:pl-0">
-                <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1 text-[10px] font-mono tracking-wider text-[#E6DDD5]/80">
+              <div className="flex items-center justify-between gap-3 pl-9 sm:justify-end sm:pl-0">
+                <span className="rounded-full border border-[#252525]/12 bg-[#F5F3EE] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#252525]">
                   {item.tag}
                 </span>
-                <span className="grid h-8 w-8 place-items-center rounded-full border border-white/10 text-muted transition-all duration-300 group-hover:border-[#C5A880]/50 group-hover:text-[#F4EFEA] group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
+                <ArrowUpRight
+                  className="h-4 w-4 text-[#77766F] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#F07845]"
+                  aria-hidden="true"
+                />
               </div>
             </a>
           ))}

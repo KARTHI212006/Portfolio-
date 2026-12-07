@@ -2,15 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --warm-white: #F5F3EE;
+  --charcoal: #252525;
+  --charcoal-surface: #2F2F2E;
+  --charcoal-elevated: #383836;
+  --warm-orange: #F07845;
+  --soft-pink: #E85D86;
+  --clean-white: #FFFFFF;
+  --muted-grey: #77766F;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   body {
-    @apply bg-ink font-sans text-fg antialiased;
+    background-color: var(--warm-white);
+    color: var(--charcoal);
+    @apply font-sans antialiased;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
   }
@@ -27,14 +41,14 @@
   }
 
   ::selection {
-    background: #be0c2a;
-    color: #ffffff;
+    background: var(--warm-orange);
+    color: var(--charcoal);
   }
 
   :focus-visible {
-    outline: 2px solid #f0374f;
+    outline: 2px solid var(--warm-orange);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 }
 
@@ -43,143 +57,98 @@
     @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
   }
 
-  /* Subtle global cinematic overlay above the Canvas (z-[1]) and behind site content (z-10).
-     Preserves frame visibility and depth while securing WCAG contrast for typography. */
-  .cinematic-scrim {
-    background:
-      linear-gradient(180deg, rgba(8, 7, 8, 0.55) 0%, rgba(8, 7, 8, 0.12) 14%, transparent 28%),
-      linear-gradient(0deg, rgba(8, 7, 8, 0.65) 0%, rgba(8, 7, 8, 0.18) 16%, transparent 32%),
-      radial-gradient(ellipse 95% 85% at 50% 50%, rgba(8, 7, 8, 0.1) 0%, rgba(8, 7, 8, 0.48) 100%);
-  }
-
-  /* Luxury editorial headline: Space Grotesk, geometric, tightly tracked */
   .display {
     font-family: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", Inter, sans-serif;
-    font-weight: 350;
-    text-transform: uppercase;
+    font-weight: 500;
     letter-spacing: -0.035em;
-    line-height: 0.95;
+    line-height: 0.96;
   }
 
-  /* Second tier of a headline: muted champagne to warm taupe gradient */
-  .display-soft {
-    background-image: linear-gradient(180deg, #F4EFEA 20%, #A89F97 100%);
+  /* Selective warm orange -> soft pink gradient accent */
+  .askane-accent-text {
+    background-image: linear-gradient(135deg, #F07845 0%, #E85D86 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* Metallic champagne gold headline tier */
-  .display-gold {
-    background-image: linear-gradient(180deg, #F4EFEA 0%, #C5A880 75%, #9E825E 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .askane-accent-line {
+    background-image: linear-gradient(90deg, #F07845 0%, #E85D86 100%);
   }
 
-  /* Compact editorial uppercase label */
   .label {
     @apply font-mono text-[11px] font-medium uppercase tracking-editorial;
-  }
-
-  /* Architectural editorial badge */
-  .editorial-badge {
-    @apply inline-flex items-center gap-2 rounded-full border border-[#C5A880]/25 bg-black/40 px-3.5 py-1 text-[11px] font-mono tracking-wider text-[#E6DDD5] backdrop-blur-sm;
-  }
-
-  /* Small frosted tag that overlaps a headline corner */
-  .glass-tag {
-    @apply rounded-2xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-fg backdrop-blur-md;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .glass-tag {
-      background: #141113;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
   }
 
   .btn {
     @apply inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-wider transition-all duration-200;
   }
 
-  .btn-crimson {
-    @apply btn bg-[#9E1B2C] text-[#F4EFEA] hover:bg-[#B71F34] shadow-lg shadow-[#9E1B2C]/25 border border-white/10 hover:-translate-y-0.5 active:translate-y-0;
+  /* High-contrast Warm Orange CTA (#252525 on #F07845 meets WCAG AA 5.2:1) */
+  .btn-orange {
+    @apply btn bg-[#F07845] text-[#252525] shadow-editorial hover:-translate-y-0.5 hover:bg-[#e56835] active:translate-y-0;
   }
 
-  .btn-gold {
-    @apply btn border border-[#C5A880]/35 bg-[#C5A880]/[0.06] text-[#F4EFEA] hover:border-[#C5A880]/70 hover:bg-[#C5A880]/[0.12] hover:-translate-y-0.5 active:translate-y-0;
+  .btn-charcoal {
+    @apply btn bg-[#252525] text-[#F5F3EE] shadow-editorial hover:-translate-y-0.5 hover:bg-[#353534] active:translate-y-0;
   }
 
-  .btn-red {
-    @apply btn-crimson;
+  .btn-surface {
+    @apply btn border border-[#252525]/15 bg-[#FFFFFF] text-[#252525] shadow-editorial hover:-translate-y-0.5 hover:border-[#F07845] active:translate-y-0;
   }
 
-  .btn-light {
-    @apply btn bg-[#F4EFEA] text-[#080708] hover:bg-[#E6DDD5];
+  .btn-dark-outline {
+    @apply btn border border-white/20 bg-white/[0.04] text-[#F5F3EE] hover:border-[#F07845] hover:bg-white/[0.08];
   }
 
-  .btn-outline {
-    @apply btn border border-white/20 text-[#E6DDD5] hover:border-white/50 hover:text-white;
+  .card-editorial {
+    @apply rounded-2xl border border-[#252525]/10 bg-[#FFFFFF] shadow-editorial transition-all duration-300;
   }
 
-  .pill {
-    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/35 px-3.5 py-1.5 text-xs text-[#E6DDD5];
-  }
-
-  .chip {
-    @apply inline-flex items-center rounded-full border border-[#C5A880]/15 bg-black/35 px-3.5 py-1.5 text-xs text-[#E6DDD5];
-  }
-
-  /* Underline form fields (label above, error below) */
-  .field {
-    @apply w-full border-0 border-b border-white/25 bg-transparent px-0 pb-3 pt-2 text-base text-fg transition-colors placeholder:text-muted/70 focus:border-red focus:outline-none focus-visible:outline-offset-0 aria-[invalid=true]:border-red;
-    border-radius: 0;
-  }
-
-  .grain {
-    position: relative;
-  }
-  .grain::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.07;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    mix-blend-mode: screen;
+  .card-dark-editorial {
+    @apply rounded-2xl border border-white/10 bg-[#2F2F2E] shadow-dark-card transition-all duration-300;
   }
 }
 
-/* ---------- Motion ---------- */
-@keyframes rise {
+/* Modal & lens motion utilities */
+@keyframes modalBackdropIn {
   from {
     opacity: 0;
-    transform: translateY(18px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
-.animate-rise {
-  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
 
-/* Elements start hidden only when JS is running AND motion is allowed. GSAP reveals them.
-   If the animation scripts never start, an inline script adds .no-motion after 4s and everything shows. */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
+@keyframes modalPanelIn {
+  from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
-.no-motion [data-reveal] {
-  opacity: 1 !important;
-  transform: none !important;
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.animate-modal-panel {
+  animation: modalPanelIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Optical liquid-glass lens reflections */
+.liquid-lens-rim {
+  box-shadow:
+    inset 0 0 24px rgba(255, 255, 255, 0.42),
+    inset 2px 1px 14px rgba(240, 120, 69, 0.24),
+    inset -2px -1px 14px rgba(232, 93, 134, 0.2),
+    0 20px 44px -12px rgba(37, 37, 37, 0.35);
+}
+
+/* Smooth progression without hiding content at opacity 0 if scroll trigger settles late */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -191,19 +160,4 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* ---------- Preloader fail-open ----------
-   The overlay is server-rendered. If the JS bundle is slow, blocked or hydration fails, nothing else can
-   remove it, so hide it with CSS alone after 10s. components/preloader.tsx sets data-armed on
-   .preloader-portal as soon as it is running, which cancels this and hands control to its own timers. */
-@keyframes preloader-failopen {
-  to {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
-.preloader-portal:not([data-armed]) > .fixed {
-  animation: preloader-failopen 0.4s ease 6s forwards;
 }

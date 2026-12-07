@@ -5,66 +5,72 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * Editorial Animation System (GSAP + ScrollTrigger).
- * - Scroll reveals: [data-reveal] elements enter smoothly with transform + opacity.
- * - Parallax: subtle pointer tilt for fine-pointer desktop only.
- * - Respects prefers-reduced-motion completely via matchMedia.
+ * Askane-Inspired Motion Orchestrator (GSAP + ScrollTrigger).
+ * - Batches [data-reveal] reveals cleanly via GPU transform without hiding elements permanently on mobile.
+ * - Attaches subtle bounded pointer parallax to [data-parallax] frames on desktop fine pointers.
+ * - Cleans up all triggers/listeners cleanly on unmount and respects prefers-reduced-motion.
  */
 export default function SiteMotion() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    (window as Window & { __motionReady?: boolean }).__motionReady = true;
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const done = (els: gsap.TweenTarget) => gsap.set(els, { clearProps: "transform" });
-
       ScrollTrigger.batch("[data-reveal]", {
-        start: "top 94%",
+        start: "top 92%",
         once: true,
         interval: 0.05,
         onEnter: (els) =>
-          gsap.to(els, {
-            opacity: 1,
-            y: 0,
-            duration: 0.5,
-            ease: "power2.out",
-            stagger: 0.04,
-            overwrite: true,
-            onComplete: () => done(els),
-          }),
+          gsap.fromTo(
+            els,
+            { y: 18, opacity: 0.9 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              ease: "power3.out",
+              stagger: 0.06,
+              clearProps: "transform,opacity",
+            },
+          ),
       });
 
-      // Bounded pointer parallax for fine pointers on featured cards and portrait
       if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
         const cleanups = gsap.utils.toArray<HTMLElement>("[data-parallax]").map((frame) => {
           const stage = frame.closest("section");
           if (!stage) return () => {};
           const depth = Number(frame.dataset.depth ?? 1);
-          const moveX = gsap.quickTo(frame, "x", { duration: 0.8, ease: "power3.out" });
-          const moveY = gsap.quickTo(frame, "y", { duration: 0.8, ease: "power3.out" });
+          const moveX = gsap.quickTo(frame, "x", { duration: 0.7, ease: "power3.out" });
+          const moveY = gsap.quickTo(frame, "y", { duration: 0.7, ease: "power3.out" });
+
           const onMove = (e: PointerEvent) => {
             const r = stage.getBoundingClientRect();
             moveX(((e.clientX - r.left) / r.width - 0.5) * 12 * depth);
-            moveY(((e.clientY - r.top) / r.height - 0.5) * 8 * depth);
+            moveY(((e.clientY - r.top) / r.height - 0.5) * 9 * depth);
           };
-          stage.addEventListener("pointermove", onMove);
-          return () => stage.removeEventListener("pointermove", onMove);
+
+          const onLeave = () => {
+            moveX(0);
+            moveY(0);
+          };
+
+          stage.addEventListener("pointermove", onMove, { passive: true });
+          stage.addEventListener("pointerleave", onLeave);
+          return () => {
+            stage.removeEventListener("pointermove", onMove);
+            stage.removeEventListener("pointerleave", onLeave);
+          };
         });
-        return () => cleanups.forEach((c) => c());
+
+        return () => cleanups.forEach((cleanup) => cleanup());
       }
     });
 
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      gsap.set("[data-reveal]", { opacity: 1, y: 0, clearProps: "transform" });
-    });
-
-    // Recompute trigger positions once fonts and images settle
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener("load", refresh);
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener("load", onLoad);
 
     return () => {
-      window.removeEventListener("load", refresh);
+      window.removeEventListener("load", onLoad);
       mm.revert();
     };
   }, []);
