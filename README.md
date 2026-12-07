@@ -10,7 +10,7 @@ Personal Software Developer portfolio of **Karthikeyan S.** (`B.E. Computer Scie
 ## Visual Direction & Key Features
 
 - **Askane-Inspired Warm Editorial Palette:** Warm White (`#F5F3EE`) & Clean White (`#FFFFFF`) surfaces paired with Charcoal (`#252525`) typography and high-contrast showcase sections (`Selected Works`, `Contact`, `Footer`), accented selectively with Warm Orange (`#F07845`) and Soft Pink (`#E85D86`).
-- **Editorial Featured Spotlight Hero:** Clean light-ground introduction paired with the featured project spotlight card, GSAP `ScrollTrigger` reveals, bounded pointer parallax, and `prefers-reduced-motion` parity.
+- **Editorial Featured Spotlight Hero + 3D Particle Scene:** Clean light-ground introduction with the restored Three.js wireframe & particle constellation behind the hero typography, paired with the featured project spotlight card, GSAP `ScrollTrigger` reveals, and `prefers-reduced-motion` fallbacks.
 - **Interactive Showcase & Credentials:** Filterable project case studies (`Radix Dialog`) with liquid-glass hover preview lens, selectable capability cards, verified certificate modals, and an API-backed contact form (`POST /api/contact`).
 
 ---

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { CGPA, personalInfo } from "@/lib/data";
+import HeroSceneLoader from "@/components/hero-scene-loader";
 
 const spotlightProject = {
   src: "/images/gamevault-hero.webp",
@@ -20,6 +21,9 @@ export default function Hero() {
       aria-labelledby="hero-title"
       className="relative flex min-h-[100dvh] items-center overflow-x-clip bg-[#F5F3EE] pb-16 pt-28 text-[#252525] sm:pb-24 sm:pt-32"
     >
+      {/* Restored 3D WebGL particle constellation + wireframe core behind hero content */}
+      <HeroSceneLoader />
+
       {/* Subtle warm editorial corner tint (preserved Warm Orange & Soft Pink palette) */}
       <div
         aria-hidden="true"
