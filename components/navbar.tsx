@@ -109,7 +109,10 @@ export default function Navbar() {
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="animate-modal-backdrop fixed inset-0 z-[60] bg-[#252525]/55 backdrop-blur-sm" />
-              <Dialog.Content className="animate-modal-panel fixed inset-x-3 top-3 z-[70] rounded-3xl border border-[#252525]/12 bg-[#FFFFFF] p-6 text-[#252525] shadow-editorial-hover">
+              <Dialog.Content
+                data-lenis-prevent
+                className="animate-modal-panel fixed inset-x-3 top-3 z-[70] max-h-[90dvh] overflow-y-auto rounded-3xl border border-[#252525]/12 bg-[#FFFFFF] p-6 text-[#252525] shadow-editorial-hover"
+              >
                 <div className="mb-4 flex items-center justify-between border-b border-[#252525]/10 pb-4">
                   <Dialog.Title className="font-mono text-[10px] uppercase tracking-editorial text-[#F07845]">
                     Navigation Menu

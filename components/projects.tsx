@@ -3,9 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUpRight, Eye, Github, X } from "lucide-react";
 import { projectsList, type ProjectItem } from "@/lib/data";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 function ProjectLinks({ p }: { p: ProjectItem }) {
   if (!p.githubUrl && !p.liveUrl) return null;
@@ -43,7 +48,10 @@ function CaseStudy({ p }: { p: ProjectItem }) {
   return (
     <Dialog.Portal>
       <Dialog.Overlay className="animate-modal-backdrop fixed inset-0 z-[60] bg-[#252525]/85 backdrop-blur-md" />
-      <Dialog.Content className="animate-modal-panel-centered fixed left-1/2 top-1/2 z-[70] max-h-[92dvh] w-[min(94vw,840px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-white/15 bg-[#252525] p-6 text-[#F5F3EE] shadow-dark-card sm:p-8">
+      <Dialog.Content
+        data-lenis-prevent
+        className="animate-modal-panel-centered fixed left-1/2 top-1/2 z-[70] max-h-[92dvh] w-[min(94vw,840px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-white/15 bg-[#252525] p-6 text-[#F5F3EE] shadow-dark-card sm:p-8"
+      >
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
           <div>
             <span className="inline-flex items-center rounded-full border border-[#F07845]/40 bg-[#2F2F2E] px-3 py-1 font-mono text-[11px] tracking-wider text-[#F07845]">
@@ -143,36 +151,136 @@ function CaseStudy({ p }: { p: ProjectItem }) {
   );
 }
 
+const LENS_SIZE = 136;
+const LENS_HALF = LENS_SIZE / 2;
+
+function ProjectMedia({ project }: { project: ProjectItem }) {
+  const mediaRef = useRef<HTMLDivElement | null>(null);
+  const lensRef = useRef<HTMLDivElement | null>(null);
+  const quickRef = useRef<{
+    xTo: gsap.QuickToFunc;
+    yTo: gsap.QuickToFunc;
+  } | null>(null);
+  const [lensVisible, setLensVisible] = useState(false);
+  const [canHover, setCanHover] = useState(false);
+
+  // Enable pointer lens strictly on desktop fine pointers without reduced-motion
+  useEffect(() => {
+    const hoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const syncCapability = () => {
+      const enabled = hoverQuery.matches && !motionQuery.matches;
+      setCanHover(enabled);
+      if (!enabled) setLensVisible(false);
+    };
+
+    syncCapability();
+    hoverQuery.addEventListener("change", syncCapability);
+    motionQuery.addEventListener("change", syncCapability);
+    return () => {
+      hoverQuery.removeEventListener("change", syncCapability);
+      motionQuery.removeEventListener("change", syncCapability);
+    };
+  }, []);
+
+  useEffect(() => {
+    const lens = lensRef.current;
+    if (!canHover || !lens) {
+      quickRef.current = null;
+      return;
+    }
+
+    quickRef.current = {
+      xTo: gsap.quickTo(lens, "x", { duration: 0.22, ease: "power3.out" }),
+      yTo: gsap.quickTo(lens, "y", { duration: 0.22, ease: "power3.out" }),
+    };
+
+    return () => {
+      quickRef.current = null;
+    };
+  }, [canHover]);
+
+  const moveLens = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canHover || e.pointerType !== "mouse" || !mediaRef.current || !quickRef.current) return;
+    const rect = mediaRef.current.getBoundingClientRect();
+    const clampedX = Math.max(LENS_HALF, Math.min(rect.width - LENS_HALF, e.clientX - rect.left));
+    const clampedY = Math.max(LENS_HALF, Math.min(rect.height - LENS_HALF, e.clientY - rect.top));
+    quickRef.current.xTo(clampedX - LENS_HALF);
+    quickRef.current.yTo(clampedY - LENS_HALF);
+  };
+
+  return (
+    <div
+      ref={mediaRef}
+      data-project-media
+      onPointerEnter={(e) => {
+        if (!canHover || e.pointerType !== "mouse") return;
+        moveLens(e);
+        setLensVisible(true);
+      }}
+      onPointerMove={moveLens}
+      onPointerLeave={() => setLensVisible(false)}
+      onPointerCancel={() => setLensVisible(false)}
+      className="group/media relative aspect-[16/10] isolate overflow-hidden rounded-2xl border border-white/10 bg-[#252525]"
+    >
+      <Image
+        src={project.image}
+        alt={`${project.title} project preview`}
+        fill
+        loading="eager"
+        sizes="(max-width: 768px) 100vw, 50vw"
+        className="object-cover transition-transform duration-500 ease-out group-hover/media:scale-[1.03]"
+      />
+
+      {canHover && (
+        <div
+          ref={lensRef}
+          data-project-lens
+          aria-hidden="true"
+          className={`liquid-lens-rim pointer-events-none absolute top-0 left-0 z-10 hidden h-[136px] w-[136px] overflow-hidden rounded-full border border-white/45 bg-[#252525] transition-opacity duration-200 md:block ${
+            lensVisible ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <div className="relative h-full w-full">
+            <Image
+              src={project.image}
+              alt=""
+              fill
+              sizes="136px"
+              loading="eager"
+              className="scale-125 object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#252525]/80 via-transparent to-transparent" />
+            <div className="absolute inset-x-0 bottom-2.5 text-center">
+              <span className="rounded-full border border-[#F07845]/45 bg-[#252525]/85 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#F5F3EE]">
+                {project.badge}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const filters = ["All", ...Array.from(new Set(projectsList.map((p) => p.category)))];
 
 export default function Projects() {
   const [active, setActive] = useState("All");
-  const [hoveredProject, setHoveredProject] = useState<ProjectItem | null>(null);
-  const gridRef = useRef<HTMLDivElement | null>(null);
-  const lensRef = useRef<HTMLDivElement | null>(null);
+  const isFirstFilterRender = useRef(true);
 
   const shown = active === "All" ? projectsList : projectsList.filter((p) => p.category === active);
 
-  // Desktop Liquid-Glass Project Hover Lens (GSAP quickTo, zero scroll lag)
+  // Recalculate downstream ScrollTrigger positions when filtered project count changes layout height
   useEffect(() => {
-    const wrap = gridRef.current;
-    const lens = lensRef.current;
-    if (!wrap || !lens) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-
-    const xTo = gsap.quickTo(lens, "x", { duration: 0.25, ease: "power3.out" });
-    const yTo = gsap.quickTo(lens, "y", { duration: 0.25, ease: "power3.out" });
-
-    const onMove = (e: PointerEvent) => {
-      const rect = wrap.getBoundingClientRect();
-      xTo(e.clientX - rect.left - 84);
-      yTo(e.clientY - rect.top - 84);
-    };
-
-    wrap.addEventListener("pointermove", onMove, { passive: true });
-    return () => wrap.removeEventListener("pointermove", onMove);
-  }, []);
+    if (isFirstFilterRender.current) {
+      isFirstFilterRender.current = false;
+      return;
+    }
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [active]);
 
   return (
     <section
@@ -220,38 +328,7 @@ export default function Projects() {
         </div>
 
         {/* 2-Column Editorial Card Grid matching screenshot layout (zero mobile pin gap) */}
-        <div ref={gridRef} className="relative grid grid-cols-1 gap-7 md:grid-cols-2">
-          <div
-            ref={lensRef}
-            aria-hidden="true"
-            className={`liquid-lens-rim pointer-events-none absolute top-0 left-0 z-30 hidden h-[168px] w-[168px] overflow-hidden rounded-full border border-white/45 bg-[#252525] transition-opacity duration-200 md:block ${
-              hoveredProject ? "opacity-100" : "opacity-0"
-            }`}
-            style={{
-              backdropFilter: "brightness(1.06) contrast(1.05)",
-              WebkitBackdropFilter: "brightness(1.06) contrast(1.05)",
-            }}
-          >
-            {hoveredProject && (
-              <div className="relative h-full w-full">
-                <Image
-                  src={hoveredProject.image}
-                  alt=""
-                  fill
-                  sizes="168px"
-                  loading="eager"
-                  className="scale-110 object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#252525]/85 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-3 text-center">
-                  <span className="rounded-full border border-[#F07845]/45 bg-[#252525]/85 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#F5F3EE]">
-                    {hoveredProject.badge}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
+        <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
           {shown.map((p, i) => {
             const num = String(i + 1).padStart(2, "0");
             const total = String(projectsList.length).padStart(2, "0");
@@ -259,21 +336,10 @@ export default function Projects() {
               <article
                 key={p.id}
                 data-reveal
-                onMouseEnter={() => setHoveredProject(p)}
-                onMouseLeave={() => setHoveredProject(null)}
                 className="card-dark-editorial group flex flex-col justify-between rounded-3xl p-5 hover:border-[#F07845]/50 sm:p-6"
               >
                 <div>
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 bg-[#252525]">
-                    <Image
-                      src={p.image}
-                      alt={`${p.title} project preview`}
-                      fill
-                      loading="eager"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
-                  </div>
+                  <ProjectMedia project={p} />
 
                   <div className="mt-5 flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
                     <span className="askane-accent-text font-bold">
