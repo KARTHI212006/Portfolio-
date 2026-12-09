@@ -6,13 +6,11 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { id: "index", label: "Index" },
   { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
-  { id: "skills", label: "Expertise" },
-  { id: "experience", label: "Experience" },
-  { id: "tools", label: "Tools" },
-  { id: "contact", label: "Contact" },
+  { id: "experience", label: "Journey" },
+  { id: "certificates", label: "Certificates" },
 ];
 
 export default function Navbar() {
@@ -21,7 +19,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const sections = ["home", ...links.map((l) => l.id)]
+    const sections = ["home", ...links.map((l) => l.id), "contact"]
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
 
@@ -46,11 +44,11 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-5 sm:px-5">
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
       <nav
         aria-label="Primary"
         className={cn(
-          "flex w-full max-w-[980px] items-center justify-between gap-2 rounded-full border bg-[#FFFFFF]/90 py-2 pl-3 pr-2.5 text-[#252525] backdrop-blur-md transition-all duration-300",
+          "mx-auto flex max-w-6xl items-center justify-between rounded-full border bg-[#FFFFFF]/90 px-4 py-2.5 text-[#252525] backdrop-blur-xl transition-all duration-300 sm:px-6",
           scrolled
             ? "border-[#252525]/15 shadow-editorial-hover"
             : "border-[#252525]/10 shadow-editorial",
@@ -58,15 +56,11 @@ export default function Navbar() {
       >
         <a
           href="#home"
-          className="group flex items-center gap-2.5 rounded-full pr-2"
+          className="group flex items-center gap-2.5 font-heading text-sm font-bold tracking-tight text-[#252525] sm:text-base"
           aria-label="Karthikeyan S., back to top"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-[#252525] font-heading text-xs font-bold text-[#F5F3EE] transition-transform duration-200 group-hover:scale-105">
-            KS
-          </span>
-          <span className="hidden font-heading text-xs font-bold uppercase tracking-wider text-[#252525] sm:inline">
-            Karthikeyan S.
-          </span>
+          <span className="askane-accent-line inline-block h-2.5 w-2.5 rounded-full transition-transform duration-300 group-hover:scale-125" />
+          <span>KARTHIKEYAN.</span>
         </a>
 
         <ul className="hidden items-center gap-1 md:flex">
@@ -78,16 +72,16 @@ export default function Navbar() {
                   href={`#${l.id}`}
                   aria-current={isActive ? "location" : undefined}
                   className={cn(
-                    "relative rounded-full px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors",
+                    "relative rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors",
                     isActive
                       ? "bg-[#F5F3EE] font-semibold text-[#252525]"
-                      : "text-[#77766F] hover:text-[#252525]",
+                      : "text-[#77766F] hover:bg-[#F5F3EE]/60 hover:text-[#252525]",
                   )}
                 >
                   {l.label}
                   {isActive && (
                     <span
-                      className="askane-accent-line absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full"
+                      className="askane-accent-line absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full"
                       aria-hidden="true"
                     />
                   )}
@@ -100,9 +94,9 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <a
             href="#contact"
-            className="btn-orange group inline-flex min-h-[36px] items-center justify-center gap-1.5 px-4 text-[10px] tracking-widest"
+            className="btn-orange group hidden min-h-[36px] items-center gap-1.5 px-4 text-xs sm:inline-flex"
           >
-            <span>Connect</span>
+            <span>Contact</span>
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
 
@@ -118,7 +112,7 @@ export default function Navbar() {
               <Dialog.Content className="animate-modal-panel fixed inset-x-3 top-3 z-[70] rounded-3xl border border-[#252525]/12 bg-[#FFFFFF] p-6 text-[#252525] shadow-editorial-hover">
                 <div className="mb-4 flex items-center justify-between border-b border-[#252525]/10 pb-4">
                   <Dialog.Title className="font-mono text-[10px] uppercase tracking-editorial text-[#F07845]">
-                    Portfolio Index
+                    Navigation Menu
                   </Dialog.Title>
                   <Dialog.Description className="sr-only">Site navigation</Dialog.Description>
                   <Dialog.Close
@@ -128,26 +122,33 @@ export default function Navbar() {
                     <X className="h-4 w-4" aria-hidden="true" />
                   </Dialog.Close>
                 </div>
-                <ul className="flex flex-col">
+                <ul className="flex flex-col gap-2">
                   {links.map((l) => (
-                    <li key={l.id} className="border-t border-[#252525]/10 first:border-t-0">
+                    <li key={l.id}>
                       <a
                         href={`#${l.id}`}
                         onClick={() => setOpen(false)}
                         className={cn(
-                          "flex min-h-[52px] items-center justify-between font-heading text-lg font-semibold tracking-tight transition-colors",
+                          "block rounded-xl px-4 py-3 font-mono text-sm uppercase tracking-wider transition-colors",
                           active === l.id
-                            ? "text-[#F07845]"
-                            : "text-[#252525] hover:text-[#F07845]",
+                            ? "bg-[#F5F3EE] font-semibold text-[#F07845]"
+                            : "text-[#252525] hover:bg-[#F5F3EE] hover:text-[#F07845]",
                         )}
                       >
-                        <span>{l.label}</span>
-                        <span className="font-mono text-xs text-[#77766F]">
-                          #0{links.indexOf(l) + 1}
-                        </span>
+                        {l.label}
                       </a>
                     </li>
                   ))}
+                  <li className="pt-2">
+                    <a
+                      href="#contact"
+                      onClick={() => setOpen(false)}
+                      className="btn-orange flex w-full items-center justify-center gap-2 rounded-xl"
+                    >
+                      <span>Start a Conversation</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  </li>
                 </ul>
               </Dialog.Content>
             </Dialog.Portal>

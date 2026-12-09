@@ -3,99 +3,171 @@
 import { useState } from "react";
 import { skillCategories } from "@/lib/data";
 
-export default function TechnicalExpertise() {
-  const technicalCategories = skillCategories.slice(0, 2);
+const bentoGroups = [
+  {
+    id: "languages",
+    label: "01",
+    badge: skillCategories[0].badge,
+    title: skillCategories[0].title,
+    items: skillCategories[0].skills,
+  },
+  {
+    id: "architecture",
+    label: "02",
+    badge: skillCategories[1].badge,
+    title: skillCategories[1].title,
+    items: skillCategories[1].skills,
+  },
+  {
+    id: "tools",
+    label: "03",
+    badge: skillCategories[2].badge,
+    title: skillCategories[2].title,
+    items: skillCategories[2].skills,
+  },
+  {
+    id: "principles",
+    label: "04",
+    badge: "ENGINEERING",
+    title: "Software & System Practices",
+    items: [
+      {
+        name: "Clean OOP Architecture",
+        description: "Modular class hierarchies, role separation, and maintainable business logic",
+        icon: "Layers",
+      },
+      {
+        name: "Transactional Data Integrity",
+        description: "Foreign-key MySQL constraints and synchronized seat/attendance updates via JDBC",
+        icon: "Database",
+      },
+      {
+        name: "Responsive Web Interfaces",
+        description: "Mobile-first utility CSS styling with accessible keyboard navigation",
+        icon: "Layout",
+      },
+      {
+        name: "Hardware Sensor Integration",
+        description: "Analog sensor polling, relay actuation, and automated control workflows",
+        icon: "Cpu",
+      },
+    ],
+  },
+];
+
+export default function Skills() {
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const allSkillNames = skillCategories.flatMap((cat) => cat.skills.map((s) => s.name));
+  const reversedSkillNames = [...allSkillNames].reverse();
 
   return (
     <section
       id="skills"
-      className="relative scroll-mt-24 border-t border-[#252525]/10 bg-[#F5F3EE] pb-24 pt-20 text-[#252525]"
+      className="relative scroll-mt-24 border-t border-[#252525]/10 bg-[#F5F3EE] py-24 text-[#252525] sm:py-32"
     >
-      <div className="container-x">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
-          <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
-            <p className="label text-[11px] tracking-editorial text-[#F07845] sm:text-xs">
-              03 / Technical Expertise · Systems &amp; Logic
-            </p>
-            <h2 className="display mt-3 text-3xl leading-[0.95] text-[#252525] sm:text-4xl lg:text-5xl">
-              Technical
-              <span className="askane-accent-text block">Expertise</span>
-            </h2>
-            <p className="mt-5 max-w-[42ch] font-sans text-sm leading-relaxed text-[#4D4C46] sm:text-base">
-              Object-oriented design with Java, relational database schemas with MySQL, and clean
-              responsive interfaces. Select any capability card to highlight it.
-            </p>
-            <div className="mt-8 hidden border-l-2 border-[#F07845] pl-4 font-mono text-xs text-[#77766F] lg:block">
-              <span className="font-semibold text-[#F07845]">FOCUS:</span>
-              <p className="mt-1">
-                Data integrity, transactional logic, and maintainable modular architectures.
-              </p>
-            </div>
-          </div>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mb-10 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-[#F07845]">
+          <span>02 // CAPABILITY MATRIX</span>
+          <span className="h-px flex-1 bg-[#252525]/12" />
+        </div>
 
-          <div className="space-y-6">
-            {technicalCategories.map((cat, idx) => (
-              <div
-                key={cat.title}
-                data-reveal
-                className="card-editorial p-6 hover:border-[#F07845]/45 hover:shadow-editorial-hover sm:p-8"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#252525]/10 pb-5">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-semibold text-[#F07845]">
-                      [{String(idx + 1).padStart(2, "0")}]
-                    </span>
-                    <h3 className="font-heading text-xl font-semibold tracking-tight text-[#252525]">
-                      {cat.title}
-                    </h3>
-                  </div>
-                  <span className="inline-flex items-center rounded-full border border-[#252525]/12 bg-[#F5F3EE] px-3 py-1 font-mono text-[11px] tracking-wider text-[#252525]">
-                    {cat.badge}
-                  </span>
-                </div>
+        <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#252525] sm:text-5xl">
+            Technical Stack &amp;{" "}
+            <span className="askane-accent-text font-semibold italic">Engineering</span> Craft
+          </h2>
+          <p className="max-w-md text-sm text-[#4D4C46]">
+            Core technologies across Java, Python, MySQL, web engineering, Arduino IoT, and modern
+            development tooling.
+          </p>
+        </div>
 
-                <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {cat.skills.map((s) => {
-                    const active = selectedSkill === s.name;
-                    return (
-                      <li key={s.name}>
-                        <button
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() =>
-                            setSelectedSkill((prev) => (prev === s.name ? null : s.name))
-                          }
-                          className={`group w-full rounded-xl border p-3.5 text-left transition-all duration-200 ${
-                            active
-                              ? "border-[#F07845] bg-[#F5F3EE] shadow-editorial"
-                              : "border-[#252525]/8 bg-[#F5F3EE]/45 hover:border-[#F07845]/50 hover:bg-[#F5F3EE]"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <p
-                              className={`font-medium transition-colors ${
-                                active ? "text-[#F07845]" : "text-[#252525] group-hover:text-[#F07845]"
-                              }`}
-                            >
-                              {s.name}
-                            </p>
-                            <span
-                              className={`h-2 w-2 rounded-full transition-colors ${
-                                active ? "bg-[#F07845]" : "bg-[#252525]/20 group-hover:bg-[#E85D86]"
-                              }`}
-                              aria-hidden="true"
-                            />
-                          </div>
-                          <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#77766F] sm:text-sm">
-                            {s.description}
-                          </p>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+        {/* 4-Card 2x2 Bento Grid matching screenshot proportions */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {bentoGroups.map((group) => (
+            <div
+              key={group.id}
+              data-reveal
+              className="rounded-3xl border border-[#252525]/10 bg-[#FFFFFF] p-6 shadow-editorial transition-colors duration-200 hover:border-[#F07845]/45 sm:p-8"
+            >
+              <div className="flex items-center justify-between">
+                <span className="askane-accent-text font-mono text-xs font-bold tracking-[0.2em]">
+                  {group.label}
+                </span>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#77766F]">
+                  {group.badge} · {group.items.length} Modules
+                </span>
               </div>
+
+              <h3 className="mt-3 font-heading text-xl font-semibold text-[#252525]">
+                {group.title}
+              </h3>
+
+              <ul className="mt-5 space-y-3">
+                {group.items.map((skill) => {
+                  const active = selectedSkill === skill.name;
+                  return (
+                    <li key={skill.name}>
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          setSelectedSkill((prev) => (prev === skill.name ? null : skill.name))
+                        }
+                        className={`w-full rounded-2xl border px-4 py-3 text-left transition-colors ${
+                          active
+                            ? "border-[#F07845] bg-[#F5F3EE]"
+                            : "border-[#252525]/10 bg-[#F5F3EE]/55 hover:border-[#F07845]/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-heading text-sm font-semibold text-[#252525]">
+                            {skill.name}
+                          </span>
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                              active
+                                ? "border-[#F07845] bg-[#F07845] font-semibold text-[#252525]"
+                                : "border-[#F07845]/35 bg-[#FFFFFF] text-[#F07845]"
+                            }`}
+                          >
+                            {active ? "Selected" : group.badge}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-[#77766F]">
+                          {skill.description}
+                        </p>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Counter-Scrolling Dual-Track Tech Marquee matching screenshot */}
+        <div className="mt-12 space-y-3 overflow-hidden rounded-3xl border border-[#252525]/10 bg-[#FFFFFF] py-5 shadow-editorial">
+          <div className="animate-marquee-left flex w-max items-center gap-8 whitespace-nowrap px-4">
+            {[...allSkillNames, ...allSkillNames].map((name, idx) => (
+              <span
+                key={`left-${name}-${idx}`}
+                className="inline-flex items-center gap-4 font-mono text-xs uppercase tracking-[0.2em] text-[#252525]"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F07845]" />
+                {name}
+              </span>
+            ))}
+          </div>
+          <div className="animate-marquee-right flex w-max items-center gap-8 whitespace-nowrap px-4">
+            {[...reversedSkillNames, ...reversedSkillNames].map((name, idx) => (
+              <span
+                key={`right-${name}-${idx}`}
+                className="inline-flex items-center gap-4 font-mono text-xs uppercase tracking-[0.2em] text-[#77766F]"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E85D86]" />
+                {name}
+              </span>
             ))}
           </div>
         </div>

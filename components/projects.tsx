@@ -143,115 +143,19 @@ function CaseStudy({ p }: { p: ProjectItem }) {
   );
 }
 
-function ProjectRow({
-  p,
-  flip,
-  index,
-  onHoverChange,
-}: {
-  p: ProjectItem;
-  flip: boolean;
-  index: number;
-  onHoverChange: (item: ProjectItem | null) => void;
-}) {
-  const indexStr = String(index + 1).padStart(2, "0");
-
-  return (
-    <article
-      onMouseEnter={() => onHoverChange(p)}
-      onMouseLeave={() => onHoverChange(null)}
-      className="grid gap-6 lg:grid-cols-2 lg:gap-8"
-    >
-      {/* Photo Card */}
-      <div
-        className={`group relative aspect-[16/10] w-full min-w-0 self-start overflow-hidden rounded-2xl border border-white/12 bg-[#2F2F2E] shadow-dark-card transition-all duration-300 hover:border-[#F07845]/60 ${
-          flip ? "lg:order-2" : ""
-        }`}
-      >
-        <Image
-          src={p.image}
-          alt={`${p.title} project preview`}
-          fill
-          loading="eager"
-          sizes="(min-width: 1024px) 580px, 94vw"
-          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#252525]/85 via-[#252525]/15 to-transparent" />
-        <span className="label absolute left-3.5 top-3.5 rounded-full border border-white/20 bg-[#252525]/85 px-3 py-1 font-mono text-[10px] text-[#F5F3EE] backdrop-blur-sm">
-          FOLIO REF. {indexStr} · {p.badge}
-        </span>
-      </div>
-
-      {/* Details Card */}
-      <div className="card-dark-editorial flex flex-col justify-between p-6 hover:border-[#F07845]/45 sm:p-8">
-        <div>
-          <div className="flex items-center justify-between gap-3 font-mono text-xs text-[#F07845]">
-            <span>{p.category.toUpperCase()}</span>
-            <span className="text-[#F5F3EE]/60">[{indexStr} / 05]</span>
-          </div>
-          <h3 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-[#F5F3EE] sm:text-3xl">
-            {p.title}
-          </h3>
-          <p className="mt-3 font-sans text-sm leading-relaxed text-[#F5F3EE]/80 sm:text-base">
-            {p.shortDesc}
-          </p>
-
-          <dl className="mt-6 grid grid-cols-3 gap-3 border-y border-white/10 py-5">
-            {p.highlights.map((h) => (
-              <div key={h.label}>
-                <dd className="font-heading text-lg font-semibold text-[#F5F3EE] sm:text-2xl">
-                  {h.value}
-                </dd>
-                <dt className="mt-1 font-mono text-[10px] leading-snug text-[#F5F3EE]/60 sm:text-[11px]">
-                  {h.label}
-                </dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className="mt-6">
-          <ul className="flex flex-wrap gap-2" aria-label="Tech stack">
-            {p.tech.map((t) => (
-              <li
-                key={t}
-                className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-xs text-[#F5F3EE]/90"
-              >
-                {t}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Dialog.Root>
-              <Dialog.Trigger className="btn-dark-outline min-h-[38px] px-4 font-mono text-xs font-medium">
-                <Eye className="h-3.5 w-3.5 text-[#F07845]" aria-hidden="true" />
-                <span>Detailed Case Study</span>
-                <span className="sr-only"> for {p.title}</span>
-              </Dialog.Trigger>
-              <CaseStudy p={p} />
-            </Dialog.Root>
-            <ProjectLinks p={p} />
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 const filters = ["All", ...Array.from(new Set(projectsList.map((p) => p.category)))];
 
 export default function Projects() {
   const [active, setActive] = useState("All");
   const [hoveredProject, setHoveredProject] = useState<ProjectItem | null>(null);
-  const listWrapRef = useRef<HTMLDivElement | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
   const lensRef = useRef<HTMLDivElement | null>(null);
 
   const shown = active === "All" ? projectsList : projectsList.filter((p) => p.category === active);
 
-  // Desktop Liquid-Glass Project Hover Lens driven via GSAP quickTo (zero scroll lag)
+  // Desktop Liquid-Glass Project Hover Lens (GSAP quickTo, zero scroll lag)
   useEffect(() => {
-    const wrap = listWrapRef.current;
+    const wrap = gridRef.current;
     const lens = lensRef.current;
     if (!wrap || !lens) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -273,68 +177,57 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="relative scroll-mt-24 border-t border-[#252525]/15 bg-[#252525] pb-28 pt-20 text-[#F5F3EE]"
+      className="relative scroll-mt-24 border-t border-[#252525]/15 bg-[#252525] py-24 text-[#F5F3EE] sm:py-32"
     >
-      <div className="container-x relative z-10">
-        <div data-reveal className="max-w-3xl">
-          <p className="label text-[11px] tracking-editorial text-[#F07845] sm:text-xs">
-            02 / Selected Works · Portfolio Catalog
-          </p>
-          <div className="mt-3 block">
-            <h2 className="display text-[clamp(2.5rem,7vw,5rem)] leading-[0.95] tracking-[-0.035em] text-[#F5F3EE]">
-              Selected
-              <span className="askane-accent-text block text-[0.66em]">
-                Architectures &amp; Builds
-              </span>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mb-10 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-[#F07845]">
+          <span>03 // SELECTED SYSTEMS</span>
+          <span className="h-px flex-1 bg-white/12" />
+        </div>
+
+        <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div>
+            <h2 className="font-heading text-3xl font-bold tracking-tight text-[#F5F3EE] sm:text-5xl">
+              Featured{" "}
+              <span className="askane-accent-text font-semibold italic">Project</span> Showcase
             </h2>
+            <p className="mt-3 max-w-xl text-sm text-[#F5F3EE]/75">
+              Hover any project card for the liquid preview lens, filter by track, or open detailed
+              architectural case studies.
+            </p>
           </div>
-          <p className="mt-5 max-w-[56ch] font-sans text-base leading-relaxed text-[#F5F3EE]/80 sm:text-lg">
-            Software systems spanning Java and MySQL architectures, IoT sensor automation, and
-            responsive web platforms. Hover to preview with the liquid-glass lens or inspect any
-            case study.
-          </p>
+
+          <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-2">
+            {filters.map((f) => {
+              const selected = active === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setActive(f)}
+                  className={`rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+                    selected
+                      ? "border-[#F07845] bg-[#F07845] font-semibold text-[#252525]"
+                      : "border-white/15 bg-[#2F2F2E] text-[#F5F3EE]/75 hover:border-[#F07845] hover:text-[#F5F3EE]"
+                  }`}
+                >
+                  {f}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Category Filters */}
-        <div
-          data-reveal
-          role="group"
-          aria-label="Filter projects by category"
-          className="mt-10 flex flex-wrap gap-2.5"
-        >
-          {filters.map((f) => {
-            const isSelected = active === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => setActive(f)}
-                className={`min-h-[40px] rounded-full border px-4 font-mono text-xs transition-all ${
-                  isSelected
-                    ? "border-[#F07845] bg-[#F07845] font-semibold text-[#252525] shadow-editorial"
-                    : "border-white/15 bg-[#2F2F2E] text-[#F5F3EE]/75 hover:border-[#F07845] hover:text-[#F5F3EE]"
-                }`}
-              >
-                {f}
-              </button>
-            );
-          })}
-        </div>
-        <p className="sr-only" aria-live="polite">
-          Showing {shown.length} {shown.length === 1 ? "project" : "projects"}
-        </p>
-
-        {/* Project List + Floating Liquid-Glass Preview Lens */}
-        <div ref={listWrapRef} className="relative mt-10 space-y-8">
+        {/* 2-Column Editorial Card Grid matching screenshot layout (zero mobile pin gap) */}
+        <div ref={gridRef} className="relative grid grid-cols-1 gap-7 md:grid-cols-2">
           <div
             ref={lensRef}
             aria-hidden="true"
-            className={`liquid-lens-rim pointer-events-none fixed top-0 left-0 z-30 hidden h-[168px] w-[168px] overflow-hidden rounded-full border border-white/45 bg-[#252525] transition-opacity duration-200 md:block ${
+            className={`liquid-lens-rim pointer-events-none absolute top-0 left-0 z-30 hidden h-[168px] w-[168px] overflow-hidden rounded-full border border-white/45 bg-[#252525] transition-opacity duration-200 md:block ${
               hoveredProject ? "opacity-100" : "opacity-0"
             }`}
             style={{
-              position: "absolute",
               backdropFilter: "brightness(1.06) contrast(1.05)",
               WebkitBackdropFilter: "brightness(1.06) contrast(1.05)",
             }}
@@ -359,15 +252,71 @@ export default function Projects() {
             )}
           </div>
 
-          {shown.map((p, i) => (
-            <ProjectRow
-              key={p.id}
-              p={p}
-              flip={i % 2 === 1}
-              index={i}
-              onHoverChange={setHoveredProject}
-            />
-          ))}
+          {shown.map((p, i) => {
+            const num = String(i + 1).padStart(2, "0");
+            const total = String(projectsList.length).padStart(2, "0");
+            return (
+              <article
+                key={p.id}
+                data-reveal
+                onMouseEnter={() => setHoveredProject(p)}
+                onMouseLeave={() => setHoveredProject(null)}
+                className="card-dark-editorial group flex flex-col justify-between rounded-3xl p-5 hover:border-[#F07845]/50 sm:p-6"
+              >
+                <div>
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 bg-[#252525]">
+                    <Image
+                      src={p.image}
+                      alt={`${p.title} project preview`}
+                      fill
+                      loading="eager"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
+                    <span className="askane-accent-text font-bold">
+                      PROJECT {num} / {total}
+                    </span>
+                    <span className="text-white/30">·</span>
+                    <span className="text-[#F5F3EE]/80">{p.category}</span>
+                    <span className="rounded-full border border-[#F07845]/35 bg-[#F07845]/10 px-2.5 py-0.5 text-[10px] text-[#F07845]">
+                      {p.badge}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 font-heading text-xl font-bold tracking-tight text-[#F5F3EE] sm:text-2xl">
+                    {p.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#F5F3EE]/80">{p.shortDesc}</p>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {p.tech.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-[#F5F3EE]/85"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Dialog.Root>
+                    <Dialog.Trigger className="btn-orange min-h-[38px] px-4 font-mono text-xs font-semibold">
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Detailed Case Study</span>
+                      <span className="sr-only"> for {p.title}</span>
+                    </Dialog.Trigger>
+                    <CaseStudy p={p} />
+                  </Dialog.Root>
+                  <ProjectLinks p={p} />
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

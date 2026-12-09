@@ -1,11 +1,10 @@
 import Navbar from "@/components/navbar";
 import Hero from "@/components/hero";
-import TableOfContents from "@/components/table-of-contents";
 import About from "@/components/about";
-import Projects from "@/components/projects";
 import Skills from "@/components/skills";
+import Projects from "@/components/projects";
 import Experience from "@/components/experience";
-import ToolsAndTech from "@/components/tools-and-tech";
+import Certificates from "@/components/certificates";
 import Contact from "@/components/contact";
 import Footer from "@/components/footer";
 import SiteMotion from "@/components/site-motion";
@@ -22,12 +21,11 @@ export default function Home() {
       <Navbar />
       <main id="main" className="relative z-10">
         <Hero />
-        <TableOfContents />
         <About />
-        <Projects />
         <Skills />
+        <Projects />
         <Experience />
-        <ToolsAndTech />
+        <Certificates />
         <Contact />
       </main>
       <Footer />
