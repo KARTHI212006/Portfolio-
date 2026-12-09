@@ -92,7 +92,7 @@ export default function Certificates() {
                           <Dialog.Overlay className="animate-modal-backdrop fixed inset-0 z-[70] bg-[#252525]/80 backdrop-blur-md" />
                           <Dialog.Content
                             onClick={(e) => e.stopPropagation()}
-                            className="animate-modal-panel fixed left-1/2 top-1/2 z-[80] max-h-[92dvh] w-[min(94vw,860px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-[#252525]/15 bg-[#FFFFFF] p-5 text-[#252525] shadow-editorial-hover sm:p-6"
+                            className="animate-modal-panel-centered fixed left-1/2 top-1/2 z-[80] max-h-[92dvh] w-[min(94vw,860px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-[#252525]/15 bg-[#FFFFFF] p-5 text-[#252525] shadow-editorial-hover sm:p-6"
                           >
                             <div className="mb-4 flex items-center justify-between gap-4">
                               <div>
@@ -105,7 +105,7 @@ export default function Certificates() {
                               </div>
                               <Dialog.Close
                                 aria-label="Close certificate preview"
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#252525]/15 bg-[#F5F3EE] text-[#252525] hover:border-[#F07845]"
+                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#252525]/15 bg-[#F5F3EE] text-[#252525] hover:border-[#F07845]"
                               >
                                 <X className="h-4 w-4" aria-hidden="true" />
                               </Dialog.Close>

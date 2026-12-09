@@ -131,12 +131,27 @@
   }
 }
 
+@keyframes modalPanelInCentered {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 14px), 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+}
+
 .animate-modal-backdrop {
   animation: modalBackdropIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-modal-panel {
   animation: modalPanelIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-modal-panel-centered {
+  animation: modalPanelInCentered 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Optical liquid-glass lens reflections */

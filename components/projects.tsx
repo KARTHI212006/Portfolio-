@@ -43,7 +43,7 @@ function CaseStudy({ p }: { p: ProjectItem }) {
   return (
     <Dialog.Portal>
       <Dialog.Overlay className="animate-modal-backdrop fixed inset-0 z-[60] bg-[#252525]/85 backdrop-blur-md" />
-      <Dialog.Content className="animate-modal-panel fixed left-1/2 top-1/2 z-[70] max-h-[92dvh] w-[min(94vw,840px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-white/15 bg-[#252525] p-6 text-[#F5F3EE] shadow-dark-card sm:p-8">
+      <Dialog.Content className="animate-modal-panel-centered fixed left-1/2 top-1/2 z-[70] max-h-[92dvh] w-[min(94vw,840px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-white/15 bg-[#252525] p-6 text-[#F5F3EE] shadow-dark-card sm:p-8">
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
           <div>
             <span className="inline-flex items-center rounded-full border border-[#F07845]/40 bg-[#2F2F2E] px-3 py-1 font-mono text-[11px] tracking-wider text-[#F07845]">
