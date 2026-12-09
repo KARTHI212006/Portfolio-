@@ -135,7 +135,7 @@ export function HeroScene() {
       alpha: true,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.5));
     renderer.setSize(width, height);
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
@@ -186,8 +186,7 @@ export function HeroScene() {
     scene.add(ring2);
 
     // 3. Device-aware interactive particle formation field
-    const particleCount = isMobile ? 360 : 780;
-    const basePositions = new Float32Array(particleCount * 3);
+    const particleCount = isMobile ? 240 : 560;
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
     const orangeCol = new THREE.Color("#F07845");
@@ -205,13 +204,11 @@ export function HeroScene() {
       const by = r * Math.sin(phi) * Math.sin(theta);
       const bz = r * Math.cos(phi);
 
-      basePositions[i * 3] = bx;
-      basePositions[i * 3 + 1] = by;
-      basePositions[i * 3 + 2] = bz;
-
-      positions[i * 3] = bx * 1.45;
-      positions[i * 3 + 1] = by * 1.45;
-      positions[i * 3 + 2] = bz * 1.45;
+      // Keep particle vertices static on the GPU; animate the group transform below.
+      // This avoids rewriting the entire position buffer on every animation frame.
+      positions[i * 3] = bx;
+      positions[i * 3 + 1] = by;
+      positions[i * 3 + 2] = bz;
 
       const mixCol = i % 5 === 0 ? charcoalCol : i % 2 === 0 ? orangeCol : pinkCol;
       colors[i * 3] = mixCol.r;
@@ -268,25 +265,8 @@ export function HeroScene() {
       uniforms.uMouseX.value += (targetMouseX - uniforms.uMouseX.value) * 0.05;
       uniforms.uMouseY.value += (targetMouseY - uniforms.uMouseY.value) * 0.05;
 
-      // Gently converge particles toward harmonic shell + subtle wave breathe
-      const posAttr = particleGeo.getAttribute("position") as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
-      const waveAmp = 0.06;
-      const mx = uniforms.uMouseX.value * 0.35;
-      const my = uniforms.uMouseY.value * 0.35;
-
-      for (let i = 0; i < particleCount; i++) {
-        const ix = i * 3;
-        const wave = Math.sin(elapsed * 0.9 + i * 0.08) * waveAmp;
-        const tx = basePositions[ix] * (1 + wave) + mx;
-        const ty = basePositions[ix + 1] * (1 + wave) + my;
-        const tz = basePositions[ix + 2] * (1 + wave);
-
-        arr[ix] += (tx - arr[ix]) * 0.05;
-        arr[ix + 1] += (ty - arr[ix + 1]) * 0.05;
-        arr[ix + 2] += (tz - arr[ix + 2]) * 0.05;
-      }
-      posAttr.needsUpdate = true;
+      // Subtle group breathing keeps the particle field animated without CPU vertex-buffer writes.
+      particles.scale.setScalar(1 + Math.sin(elapsed * 0.9) * 0.012);
 
       coreMesh.rotation.y = elapsed * 0.14 + uniforms.uMouseX.value * 0.3;
       coreMesh.rotation.x = elapsed * 0.08 + uniforms.uMouseY.value * 0.22;
