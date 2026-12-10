@@ -39,14 +39,16 @@ export default function Certificates() {
                   <>
                     <div>
                       <div className="relative mb-4 aspect-[16/9] overflow-hidden rounded-2xl border border-[#252525]/10 bg-[#F5F3EE]">
-                        <Image
-                          src={cert.image}
-                          alt={`Certificate: ${cert.title}`}
-                          fill
-                          loading="eager"
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
+                        <div data-image-reveal className="relative h-full w-full">
+                          <Image
+                            src={cert.image}
+                            alt={`Certificate: ${cert.title}`}
+                            fill
+                            loading="eager"
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                        </div>
                       </div>
                       <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#F07845]">
                         {cert.issuer}

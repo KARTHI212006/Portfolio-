@@ -276,7 +276,9 @@ function ProjectCard({
   index: number;
   total: string;
 }) {
+  const cardRef = useRef<HTMLElement | null>(null);
   const tiltRef = useRef<HTMLDivElement | null>(null);
+  const spotGlowRef = useRef<HTMLDivElement | null>(null);
   const spotRafRef = useRef<number | null>(null);
   const tiltQuickRef = useRef<{
     rx: gsap.QuickToFunc;
@@ -328,22 +330,27 @@ function ProjectCard({
   }, [canInteract]);
 
   const onCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!canInteract || e.pointerType !== "mouse" || !tiltRef.current) return;
-    const el = tiltRef.current;
+    if (!canInteract || e.pointerType !== "mouse" || !cardRef.current) return;
+    const measureEl = cardRef.current;
     const clientX = e.clientX;
     const clientY = e.clientY;
 
     if (spotRafRef.current !== null) cancelAnimationFrame(spotRafRef.current);
     spotRafRef.current = requestAnimationFrame(() => {
-      const rect = el.getBoundingClientRect();
+      const rect = measureEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        spotRafRef.current = null;
+        return;
+      }
       const px = Math.max(0, Math.min(rect.width, clientX - rect.left));
       const py = Math.max(0, Math.min(rect.height, clientY - rect.top));
       const normX = px / rect.width - 0.5;
       const normY = py / rect.height - 0.5;
 
-      // Effect 4: Update radial spotlight position via CSS custom properties (z-0 behind z-10 text)
-      el.style.setProperty("--spot-x", `${px.toFixed(1)}px`);
-      el.style.setProperty("--spot-y", `${py.toFixed(1)}px`);
+      // Effect 4: Translate GPU-composited radial spotlight layer without repainting radial-gradient
+      if (spotGlowRef.current) {
+        spotGlowRef.current.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+      }
 
       // Effect 2: Subtle controlled 3D perspective tilt (±3.2deg max)
       tiltQuickRef.current?.rx(-normY * 6.4);
@@ -368,35 +375,44 @@ function ProjectCard({
 
   return (
     <article
+      ref={cardRef}
       data-project-card
       style={{ zIndex: index + 1 }}
       className="relative"
     >
-      <div
-        ref={tiltRef}
-        data-project-tilt
-        onPointerEnter={(e) => {
-          if (!canInteract || e.pointerType !== "mouse") return;
-          setSpotlightActive(true);
-          onCardPointerMove(e);
-        }}
-        onPointerMove={onCardPointerMove}
-        onPointerLeave={resetCard}
-        onPointerCancel={resetCard}
-        className="card-dark-editorial group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-5 hover:border-[#F07845]/50 hover:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.48)] sm:p-6"
-      >
-        {/* Effect 4: Cursor-following subtle radial spotlight (strictly behind z-10 content) */}
+      <div data-project-depth className="h-full">
         <div
-          aria-hidden="true"
-          data-project-spotlight
-          className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-300 ${
-            spotlightActive ? "opacity-100" : "opacity-0"
-          }`}
-          style={{
-            background:
-              "radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 30%), rgba(240, 120, 69, 0.14), rgba(232, 93, 134, 0.05) 42%, transparent 72%)",
+          ref={tiltRef}
+          data-project-tilt
+          onPointerEnter={(e) => {
+            if (!canInteract || e.pointerType !== "mouse") return;
+            setSpotlightActive(true);
+            onCardPointerMove(e);
           }}
-        />
+          onPointerMove={onCardPointerMove}
+          onPointerLeave={resetCard}
+          onPointerCancel={resetCard}
+          className="card-dark-editorial group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-5 transition-[border-color,box-shadow] duration-300 hover:border-[#F07845]/50 hover:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.48)] hover:will-change-transform sm:p-6"
+        >
+          {/* Effect 4: Cursor-following subtle radial spotlight (strictly behind z-10 content) */}
+          <div
+            aria-hidden="true"
+            data-project-spotlight
+            className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-300 ${
+              spotlightActive ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            {canInteract && (
+              <div
+                ref={spotGlowRef}
+                className="pointer-events-none absolute left-0 top-0 -ml-[360px] -mt-[360px] h-[720px] w-[720px] rounded-full group-hover:will-change-transform"
+                style={{
+                  background:
+                    "radial-gradient(360px circle at center, rgba(240, 120, 69, 0.14) 0%, rgba(232, 93, 134, 0.05) 42%, transparent 72%)",
+                }}
+              />
+            )}
+          </div>
 
         <div className="relative z-10">
           <ProjectMedia project={p} priority={index < 2} />
@@ -440,6 +456,7 @@ function ProjectCard({
           </Dialog.Root>
           <ProjectLinks p={p} />
         </div>
+        </div>
       </div>
     </article>
   );
@@ -460,101 +477,105 @@ export default function Projects() {
     const scope = sectionRef.current;
     if (!scope) return;
 
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
+    const mm = gsap.matchMedia(scope);
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const cards = gsap.utils.toArray<HTMLElement>("[data-project-card]");
-        const imageReveals = gsap.utils.toArray<HTMLElement>("[data-project-image-reveal]");
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const imageReveals = gsap.utils.toArray<HTMLElement>("[data-project-image-reveal]", scope);
 
-        // Effect 1: Cinematic image reveal via lightweight GPU clipPath + subtle scale
-        imageReveals.forEach((el) => {
-          gsap.fromTo(
-            el,
-            { clipPath: "inset(10% 0% 0% 0% round 1rem)", opacity: 0.72, scale: 1.06 },
-            {
-              clipPath: "inset(0% 0% 0% 0% round 1rem)",
-              opacity: 1,
-              scale: 1,
-              duration: 0.68,
-              ease: "power3.out",
-              clearProps: "clipPath,transform,opacity",
-              scrollTrigger: {
-                trigger: el,
-                start: "top 92%",
-                once: true,
-              },
+      // Effect 1: Cinematic image reveal via lightweight GPU clipPath + subtle scale
+      imageReveals.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(10% 0% 0% 0% round 1rem)", opacity: 0.72, scale: 1.06 },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 1rem)",
+            opacity: 1,
+            scale: 1,
+            duration: 0.68,
+            ease: "power3.out",
+            clearProps: "clipPath,transform,opacity",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 92%",
+              once: true,
             },
-          );
-        });
-
-        // Effect 5: Desktop layered stacking depth vs mobile simple vertical reveal
-        mm.add("(min-width: 768px)", () => {
-          cards.forEach((card, i) => {
-            gsap.fromTo(
-              card,
-              { y: 28, scale: 0.965, opacity: 0.86 },
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 0.6,
-                ease: "power3.out",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top 94%",
-                  once: true,
-                },
-              },
-            );
-
-            // Subtle layered stack recede for earlier cards while leaving final row at full focus
-            if (i < cards.length - 1) {
-              gsap.fromTo(
-                card,
-                { scale: 1, opacity: 1 },
-                {
-                  scale: 0.975,
-                  opacity: 0.92,
-                  ease: "none",
-                  immediateRender: false,
-                  scrollTrigger: {
-                    trigger: card,
-                    start: "bottom 58%",
-                    end: "bottom 12%",
-                    scrub: 0.35,
-                  },
-                },
-              );
-            }
-          });
-        });
-
-        mm.add("(max-width: 767px)", () => {
-          cards.forEach((card) => {
-            gsap.fromTo(
-              card,
-              { y: 18, scale: 0.985, opacity: 0.88 },
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 0.48,
-                ease: "power3.out",
-                clearProps: "transform,opacity",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top 94%",
-                  once: true,
-                },
-              },
-            );
-          });
-        });
+          },
+        );
       });
+    });
 
-      return () => mm.revert();
-    }, scope);
+    // Effect 5: Desktop 2-column layered stacking depth vs mobile simple vertical reveal
+    mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
+      const cards = gsap.utils.toArray<HTMLElement>("[data-project-card]", scope);
+      const rowCount = Math.ceil(cards.length / 2);
+
+      cards.forEach((card, i) => {
+        gsap.fromTo(
+          card,
+          { y: 28, scale: 0.965, opacity: 0.86 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.6,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 94%",
+              once: true,
+            },
+          },
+        );
+
+        // Subtle layered stack recede for rows before the final row (keeps entire last row at full focus)
+        if (Math.floor(i / 2) < rowCount - 1) {
+          const depthEl = card.querySelector<HTMLElement>("[data-project-depth]");
+          if (depthEl) {
+            gsap.fromTo(
+              depthEl,
+              { scale: 1, opacity: 1 },
+              {
+                scale: 0.975,
+                opacity: 0.92,
+                ease: "none",
+                immediateRender: false,
+                scrollTrigger: {
+                  trigger: card,
+                  start: "bottom 58%",
+                  end: "bottom 12%",
+                  scrub: 0.35,
+                },
+              },
+            );
+          }
+        }
+      });
+    });
+
+    mm.add("(prefers-reduced-motion: no-preference) and (max-width: 767px)", () => {
+      const cards = gsap.utils.toArray<HTMLElement>("[data-project-card]", scope);
+
+      cards.forEach((card) => {
+        gsap.fromTo(
+          card,
+          { y: 18, scale: 0.985, opacity: 0.88 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.48,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 94%",
+              once: true,
+            },
+          },
+        );
+      });
+    });
 
     if (isFirstFilterRender.current) {
       isFirstFilterRender.current = false;
@@ -562,7 +583,7 @@ export default function Projects() {
       requestAnimationFrame(() => ScrollTrigger.refresh());
     }
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, [active]);
 
   return (

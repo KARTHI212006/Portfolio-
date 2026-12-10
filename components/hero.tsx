@@ -1,8 +1,12 @@
+import { Fragment } from "react";
 import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Sparkles } from "lucide-react";
 import { CGPA, personalInfo } from "@/lib/data";
 import HeroSceneLoader from "@/components/hero-scene-loader";
 
 export default function Hero() {
+  const nameWords = `${personalInfo.name.toUpperCase()}.`.split(" ");
+  const roleWords = personalInfo.role.split(" ");
+
   return (
     <section
       id="home"
@@ -39,22 +43,28 @@ export default function Hero() {
           aria-label={`${personalInfo.name.toUpperCase()}. ${personalInfo.role}`}
           className="mt-7 font-heading text-[clamp(2.85rem,8vw,6.25rem)] font-bold leading-[0.92] tracking-[-0.045em] text-[#252525]"
         >
-          <span className="flex flex-wrap justify-center gap-x-[0.24em]">
-            {`${personalInfo.name.toUpperCase()}.`.split(" ").map((word, idx) => (
-              <span key={`name-${idx}`} className="inline-block overflow-hidden py-[0.04em]">
-                <span data-hero-word className="inline-block">
-                  {word}
+          <span className="block">
+            {nameWords.map((word, idx) => (
+              <Fragment key={`name-${idx}`}>
+                <span className="inline-block overflow-hidden align-bottom py-[0.04em]">
+                  <span data-hero-word className="inline-block">
+                    {word}
+                  </span>
                 </span>
-              </span>
+                {idx < nameWords.length - 1 ? " " : null}
+              </Fragment>
             ))}
-          </span>
-          <span className="mt-2 flex flex-wrap justify-center gap-x-[0.26em] text-[clamp(1.8rem,4.4vw,3.35rem)] font-semibold italic tracking-tight">
-            {personalInfo.role.split(" ").map((word, idx) => (
-              <span key={`role-${idx}`} className="inline-block overflow-hidden py-[0.06em]">
-                <span data-hero-word className="askane-accent-text inline-block">
-                  {word}
+          </span>{" "}
+          <span className="mt-2 block text-[clamp(1.8rem,4.4vw,3.35rem)] font-semibold italic tracking-tight">
+            {roleWords.map((word, idx) => (
+              <Fragment key={`role-${idx}`}>
+                <span className="inline-block overflow-hidden align-bottom py-[0.06em] px-[0.04em] -mx-[0.04em]">
+                  <span data-hero-word className="askane-accent-text inline-block pr-[0.04em]">
+                    {word}
+                  </span>
                 </span>
-              </span>
+                {idx < roleWords.length - 1 ? " " : null}
+              </Fragment>
             ))}
           </span>
         </h1>
