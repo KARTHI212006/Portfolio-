@@ -9,8 +9,16 @@ import Footer from "@/components/footer";
 import Curve from "@/components/curve";
 import SiteMotion from "@/components/site-motion";
 import CinematicIntro from "@/components/cinematic-intro";
+import Terminal from "@/components/terminal";
+import Resume from "@/components/resume";
+import GithubRepos from "@/components/github-repos";
+import { getCertificates, getProjects } from "@/lib/content";
 
-export default function Home() {
+// Content comes from the database (with a built-in fallback); refresh the cached page at most once a minute.
+export const revalidate = 60;
+
+export default async function Home() {
+  const [projects, certificates] = await Promise.all([getProjects(), getCertificates()]);
   return (
     <>
       <CinematicIntro />
@@ -29,10 +37,13 @@ export default function Home() {
         <Skills />
         {/* dark -> light */}
         <Curve topClass="text-ink" bottomClass="bg-paper" />
-        <Experience />
+        <Experience certificates={certificates} />
         {/* light -> dark */}
         <Curve topClass="text-paper" bottomClass="bg-ink" />
-        <Projects />
+        <Projects projects={projects} />
+        <GithubRepos />
+        <Terminal projects={projects} certificates={certificates} />
+        <Resume />
         <Contact />
       </main>
       <Footer />

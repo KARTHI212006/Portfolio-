@@ -33,3 +33,11 @@ next-env.d.ts
 *.njsproj
 *.sln
 *.sw?
+
+# Prisma generated client (created by `prisma generate`)
+/generated/
+
+# Local secrets (never commit)
+.env
+.env.*
+!.env.example

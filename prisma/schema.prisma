@@ -1,0 +1,98 @@
+// Prisma 7 schema. The connection URL is NOT stored here: the CLI reads it from
+// prisma.config.ts (DIRECT_URL) and the app passes DATABASE_URL to the pg driver adapter.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Private admin account. Only the scrypt hash is stored, never the password.
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  sessions     AdminSession[]
+}
+
+/// Server-side session. The cookie holds a random token; only its SHA-256 hash is stored,
+/// so a database leak cannot be replayed as a login cookie. Sessions can be revoked by deleting rows.
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  userAgent String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  /// HMAC of the sender IP (never the raw address).
+  ipHash    String?
+  userAgent String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([read, createdAt])
+}
+
+model Project {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  badge          String
+  title          String
+  category       String
+  shortDesc      String
+  problem        String
+  solution       String
+  features       String[] @default([])
+  tech           String[] @default([])
+  /// Ordered workflow / architecture steps shown as a flow in the case study.
+  architecture   String[] @default([])
+  /// Image paths or https URLs shown in the case-study gallery.
+  screenshots    String[] @default([])
+  result         String   @default("")
+  myContribution String
+  githubUrl      String?
+  liveUrl        String?
+  image          String
+  sortOrder      Int      @default(0)
+  published      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Certificate {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  issuer       String
+  date         String
+  credentialId String?
+  badge        String?
+  image        String
+  description  String
+  sortOrder    Int      @default(0)
+  published    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// Fixed-window counters used for contact and login rate limiting (works on serverless).
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+}

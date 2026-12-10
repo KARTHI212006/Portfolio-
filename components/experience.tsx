@@ -3,7 +3,7 @@
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Briefcase, GraduationCap, X } from "lucide-react";
-import { certificatesList, educationList, experienceList } from "@/lib/data";
+import { educationList, experienceList, type CertificateItem } from "@/lib/data";
 
 // Short pill label shown over each image (kept factual: taken from the certificates).
 const pillById: Record<string, string> = {
@@ -12,7 +12,7 @@ const pillById: Record<string, string> = {
   "kongu-iot-bootcamp-cert": "IoT Bootcamp",
 };
 
-export default function Experience() {
+export default function Experience({ certificates }: { certificates: CertificateItem[] }) {
   const internship = experienceList[0];
 
   return (
@@ -38,7 +38,7 @@ export default function Experience() {
           aria-label="Experience and certificates"
           tabIndex={0}
         >
-          {certificatesList.map((c, i) => (
+          {certificates.map((c, i) => (
             <li
               key={c.id}
               data-reveal

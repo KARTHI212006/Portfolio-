@@ -47,6 +47,10 @@ export interface ProjectItem {
   tech: string[];
   result: string;
   myContribution: string;
+  /** Ordered workflow / architecture steps, taken from what the project actually does. */
+  architecture?: string[];
+  /** Extra gallery images; the cover `image` is always shown first. */
+  screenshots?: string[];
   githubUrl: string | null;
   liveUrl: string | null;
   image: string;
@@ -243,6 +247,11 @@ export const projectsList: ProjectItem[] = [
     tech: ["HTML5", "CSS3", "JavaScript", "Vercel"],
     result: "",
     myContribution: "Designed the responsive pages, organized the game information and deployed the site on Vercel.",
+    architecture: [
+      "Static pages built with HTML, CSS and JavaScript",
+      "Game news, official trailers and prices organized in one responsive interface",
+      "Deployed on Vercel",
+    ],
     githubUrl: null, // No GameVault repository link has been supplied
     // Supplied by the owner. This is a per-deployment Vercel URL that could not be opened from the build sandbox,
     // so confirm it loads in a private browser window (preview URLs can sit behind Vercel login protection).
@@ -266,6 +275,11 @@ export const projectsList: ProjectItem[] = [
     tech: ["Arduino", "IoT Sensors", "Embedded C++"],
     result: "",
     myContribution: "Designed the end-to-end workflow, implemented the automation logic and integrated the sensors.",
+    architecture: [
+      "Soil moisture sensors read the soil",
+      "Arduino automation logic processes the readings",
+      "Irrigation is controlled automatically from that logic",
+    ],
     githubUrl: null, // No public repository for this project
     liveUrl: null,
     image: "/images/irrigation.jpg",
@@ -288,6 +302,12 @@ export const projectsList: ProjectItem[] = [
     tech: ["Java", "JDBC", "MySQL", "OOP"],
     result: "",
     myContribution: "Implemented the Java classes, menus, booking and cancellation logic and the JDBC queries.",
+    architecture: [
+      "Console menus built with object-oriented Java",
+      "Booking and cancellation logic updates seat availability",
+      "JDBC queries read and write the data",
+      "MySQL stores buses, passengers, bookings, payments and users",
+    ],
     githubUrl: "https://github.com/KARTHI212006/BusbookingSystemManagement",
     liveUrl: null,
     image: "/images/bus_booking_console.png",
@@ -311,6 +331,12 @@ export const projectsList: ProjectItem[] = [
     tech: ["Java", "JDBC", "MySQL", "Console UI"],
     result: "",
     myContribution: "Implemented the Java modules for employees, attendance, leave and reports, plus the MySQL data layer.",
+    architecture: [
+      "Role-based console login for admin and employee accounts",
+      "Java modules for employees, attendance, leave and reports",
+      "JDBC data layer",
+      "MySQL stores the records; reports are built from SQL queries",
+    ],
     githubUrl: "https://github.com/KARTHI212006/Employee-Attendance-Tracking-System",
     liveUrl: null,
     image: "/images/employee_attendance_console.png",
@@ -320,18 +346,26 @@ export const projectsList: ProjectItem[] = [
     badge: "WEB & MOTION",
     title: "Developer Portfolio",
     category: "Web Development",
-    shortDesc: "This website: a responsive Next.js portfolio exported as static files and deployed on Vercel.",
+    shortDesc: "This website: a responsive Next.js portfolio with a database-backed contact form and a private admin dashboard, deployed on Vercel.",
     problem: "Recruiters need to find projects, skills, certificates and the resume quickly on any device.",
-    solution: "Built a static Next.js site with dark and light sections, GSAP scroll animations that respect reduced-motion settings, and links to the real repositories.",
+    solution: "Built a Next.js site with dark and light sections and GSAP scroll animations that respect reduced-motion settings, then added a server-side contact API and a private admin dashboard backed by Neon PostgreSQL through Prisma.",
     features: [
       "Floating navigation with active-section highlighting and an accessible mobile menu",
       "Dark and light sections joined by SVG curve transitions",
       "GSAP and ScrollTrigger reveals with reduced-motion support",
-      "Project case-study dialogs and a contact form that opens your email app",
+      "Project case studies, an interactive terminal, a résumé preview and a live GitHub repository list",
+      "Contact form with server-side validation, rate limiting and database storage",
+      "Private admin dashboard for messages, projects and certificates",
     ],
-    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP", "Vercel"],
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP", "Prisma", "PostgreSQL (Neon)", "Vercel"],
     result: "",
-    myContribution: "Design, front-end implementation, animation and deployment.",
+    myContribution: "Design, front-end implementation, animation, backend API, database schema and deployment.",
+    architecture: [
+      "Next.js and React front end with Tailwind CSS and GSAP animation",
+      "Server-side contact API validates and rate-limits messages",
+      "Neon PostgreSQL (via Prisma) stores messages, projects and certificates",
+      "Private admin dashboard manages them; deployed on Vercel",
+    ],
     githubUrl: "https://github.com/KARTHI212006/Portfolio-",
     liveUrl: "https://s-karthikeyan-portfolio.vercel.app/",
     image: "/images/portfolio.jpg",
@@ -403,4 +437,58 @@ export const interestsList: string[] = [
   "Microcontrollers & IoT Systems",
   "Java Object-Oriented Architecture",
   "Open Source Developer Tools",
+];
+
+export interface TimelineItem {
+  id: string;
+  when: string;
+  title: string;
+  detail: string;
+  tags: string[];
+  status: "done" | "in-progress" | "upcoming";
+}
+
+// Built only from dates and descriptions already verified elsewhere in this file (education, certificates,
+// internship). No proficiency levels are claimed.
+export const learningTimeline: TimelineItem[] = [
+  {
+    id: "btech-start",
+    when: "2023",
+    title: "Started B.E. Computer Science Engineering",
+    detail: "Software development, database management and AI applications at M.P. Nachimuthu M. Jaganathan Engineering College.",
+    tags: ["Programming fundamentals", "Databases", "Web engineering"],
+    status: "in-progress",
+  },
+  {
+    id: "novitech",
+    when: "19 Jun - 23 Jul 2025",
+    title: "30 Days MasterClass in Full Stack Development",
+    detail: "Full-stack web engineering, frontend UI, backend API services and database integration (NoviTech R&D, Coimbatore).",
+    tags: ["Full stack", "REST APIs", "Databases"],
+    status: "done",
+  },
+  {
+    id: "kongu-bootcamp",
+    when: "10 Apr 2026",
+    title: "Hands-on IoT Bootcamp: Idea to Prototype",
+    detail: "Turned IoT concepts into working physical prototypes (Kongu Engineering College).",
+    tags: ["IoT", "Prototyping"],
+    status: "done",
+  },
+  {
+    id: "zen1",
+    when: "22 Jun - 25 Jul 2026",
+    title: "IoT Internship at ZEN 1 Tech Park",
+    detail: "34 days on microcontrollers, sensor integration, relay control and embedded firmware for real-time monitoring.",
+    tags: ["Arduino", "Embedded C++", "Sensors"],
+    status: "done",
+  },
+  {
+    id: "graduation",
+    when: "2027",
+    title: "Expected graduation",
+    detail: "Completing the B.E. degree while building Java Full Stack and AI skills toward an AI Engineering career.",
+    tags: ["Java", "MySQL", "AI tools"],
+    status: "upcoming",
+  },
 ];
