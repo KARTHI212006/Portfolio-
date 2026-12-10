@@ -30,7 +30,7 @@ export default function Hero() {
       <div className="relative z-10 mx-auto my-auto flex w-full max-w-5xl flex-col items-center px-4 text-center sm:px-6">
         <div
           data-hero-badge
-          className="inline-flex items-center gap-2 rounded-full border border-[#252525]/15 bg-[#FFFFFF]/90 px-4 py-1.5 backdrop-blur-md shadow-editorial"
+          className="inline-flex items-center gap-2 rounded-full border border-[#252525]/15 bg-[#FFFFFF]/[0.94] px-4 py-1.5 shadow-editorial"
         >
           <Sparkles className="h-3.5 w-3.5 text-[#F07845]" aria-hidden="true" />
           <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#77766F]">
@@ -71,7 +71,7 @@ export default function Hero() {
 
         <p
           data-hero-desc
-          className="mt-6 max-w-2xl rounded-2xl border border-[#252525]/12 bg-[#FFFFFF]/88 px-5 py-3.5 font-sans text-sm leading-relaxed text-[#4D4C46] shadow-editorial backdrop-blur-md sm:text-base"
+          className="mt-6 max-w-2xl rounded-2xl border border-[#252525]/12 bg-[#FFFFFF]/[0.94] px-5 py-3.5 font-sans text-sm leading-relaxed text-[#4D4C46] shadow-editorial sm:text-base"
         >
           {personalInfo.bio} Engineering responsive web applications, Java and MySQL backend systems,
           and IoT prototypes with practical precision.
@@ -98,7 +98,7 @@ export default function Hero() {
 
       {/* Bottom Telemetry Dock (Screenshot Layout) */}
       <div data-hero-dock className="relative z-10 mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#252525]/12 bg-[#FFFFFF]/90 px-5 py-3.5 shadow-editorial backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#252525]/12 bg-[#FFFFFF]/[0.94] px-5 py-3.5 shadow-editorial">
           <div className="flex flex-wrap items-center gap-5 font-mono text-[11px] uppercase tracking-wider text-[#77766F]">
             <span>
               CLASS OF <strong className="text-[#252525]">2027</strong>

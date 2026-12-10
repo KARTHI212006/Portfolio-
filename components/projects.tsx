@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -154,6 +154,144 @@ function CaseStudy({ p }: { p: ProjectItem }) {
 const LENS_SIZE = 136;
 const LENS_HALF = LENS_SIZE / 2;
 
+type CapabilityListener = () => void;
+
+const hoverCapabilityListeners = new Set<CapabilityListener>();
+let hoverMediaQuery: MediaQueryList | null = null;
+let reducedMotionQuery: MediaQueryList | null = null;
+let cachedHoverCapability = false;
+
+function readHoverCapability(): boolean {
+  if (typeof window === "undefined") return false;
+  if (!hoverMediaQuery) hoverMediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+  if (!reducedMotionQuery) reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  return hoverMediaQuery.matches && !reducedMotionQuery.matches;
+}
+
+function notifyHoverCapabilityChange() {
+  const next = readHoverCapability();
+  if (next === cachedHoverCapability) return;
+  cachedHoverCapability = next;
+  hoverCapabilityListeners.forEach((listener) => listener());
+}
+
+function subscribeHoverCapability(listener: CapabilityListener): () => void {
+  if (typeof window === "undefined") return () => {};
+  if (hoverCapabilityListeners.size === 0) {
+    cachedHoverCapability = readHoverCapability();
+    hoverMediaQuery?.addEventListener("change", notifyHoverCapabilityChange);
+    reducedMotionQuery?.addEventListener("change", notifyHoverCapabilityChange);
+  }
+  hoverCapabilityListeners.add(listener);
+  return () => {
+    hoverCapabilityListeners.delete(listener);
+    if (hoverCapabilityListeners.size === 0) {
+      hoverMediaQuery?.removeEventListener("change", notifyHoverCapabilityChange);
+      reducedMotionQuery?.removeEventListener("change", notifyHoverCapabilityChange);
+    }
+  };
+}
+
+function getHoverCapabilityServerSnapshot(): boolean {
+  return false;
+}
+
+function useFineHoverCapability(): boolean {
+  return useSyncExternalStore(
+    subscribeHoverCapability,
+    readHoverCapability,
+    getHoverCapabilityServerSnapshot,
+  );
+}
+
+interface ViewportSnapshot {
+  scrollX: number;
+  scrollY: number;
+  width: number;
+  height: number;
+}
+
+interface RectCache {
+  rect: DOMRect;
+  scrollX: number;
+  scrollY: number;
+  width: number;
+  height: number;
+}
+
+interface HoverFrameTask {
+  measure: (vp: ViewportSnapshot) => void;
+  mutate: () => void;
+}
+
+const pendingHoverTasks = new Set<HoverFrameTask>();
+let hoverBatchRafId: number | null = null;
+
+function flushHoverTasks() {
+  hoverBatchRafId = null;
+  if (pendingHoverTasks.size === 0) return;
+
+  const tasks = Array.from(pendingHoverTasks);
+  pendingHoverTasks.clear();
+
+  const vp: ViewportSnapshot = {
+    scrollX: window.scrollX,
+    scrollY: window.scrollY,
+    width: window.innerWidth,
+    height: window.innerHeight,
+  };
+
+  // Read/refresh any stale cached rects BEFORE writing styles or GSAP quickTo transforms
+  for (let i = 0; i < tasks.length; i += 1) {
+    tasks[i].measure(vp);
+  }
+
+  for (let i = 0; i < tasks.length; i += 1) {
+    tasks[i].mutate();
+  }
+}
+
+function scheduleHoverTask(task: HoverFrameTask) {
+  pendingHoverTasks.add(task);
+  if (hoverBatchRafId === null) {
+    hoverBatchRafId = window.requestAnimationFrame(flushHoverTasks);
+  }
+}
+
+function cancelHoverTask(task: HoverFrameTask) {
+  pendingHoverTasks.delete(task);
+  if (pendingHoverTasks.size === 0 && hoverBatchRafId !== null) {
+    window.cancelAnimationFrame(hoverBatchRafId);
+    hoverBatchRafId = null;
+  }
+}
+
+function refreshCachedRect(
+  el: HTMLElement | null,
+  cache: RectCache | null,
+  vp: ViewportSnapshot,
+): RectCache | null {
+  if (!el) return null;
+  if (
+    cache &&
+    cache.scrollX === vp.scrollX &&
+    cache.scrollY === vp.scrollY &&
+    cache.width === vp.width &&
+    cache.height === vp.height
+  ) {
+    return cache;
+  }
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  return {
+    rect,
+    scrollX: vp.scrollX,
+    scrollY: vp.scrollY,
+    width: vp.width,
+    height: vp.height,
+  };
+}
+
 function ProjectMedia({ project, priority }: { project: ProjectItem; priority: boolean }) {
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const lensRef = useRef<HTMLDivElement | null>(null);
@@ -161,33 +299,24 @@ function ProjectMedia({ project, priority }: { project: ProjectItem; priority: b
     xTo: gsap.QuickToFunc;
     yTo: gsap.QuickToFunc;
   } | null>(null);
-  const [lensVisible, setLensVisible] = useState(false);
-  const [canHover, setCanHover] = useState(false);
-
-  // Enable pointer lens strictly on desktop fine pointers without reduced-motion
-  useEffect(() => {
-    const hoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const syncCapability = () => {
-      const enabled = hoverQuery.matches && !motionQuery.matches;
-      setCanHover(enabled);
-      if (!enabled) setLensVisible(false);
-    };
-
-    syncCapability();
-    hoverQuery.addEventListener("change", syncCapability);
-    motionQuery.addEventListener("change", syncCapability);
-    return () => {
-      hoverQuery.removeEventListener("change", syncCapability);
-      motionQuery.removeEventListener("change", syncCapability);
-    };
-  }, []);
+  const rectCacheRef = useRef<RectCache | null>(null);
+  const pointerPosRef = useRef<{ x: number; y: number } | null>(null);
+  const isHoveringRef = useRef(false);
+  const taskRef = useRef<HoverFrameTask | null>(null);
+  const canHover = useFineHoverCapability();
 
   useEffect(() => {
     const lens = lensRef.current;
     if (!canHover || !lens) {
+      if (taskRef.current) {
+        cancelHoverTask(taskRef.current);
+        taskRef.current = null;
+      }
+      isHoveringRef.current = false;
+      rectCacheRef.current = null;
+      pointerPosRef.current = null;
       quickRef.current = null;
+      if (lens) lens.style.opacity = "";
       return;
     }
 
@@ -196,18 +325,52 @@ function ProjectMedia({ project, priority }: { project: ProjectItem; priority: b
       yTo: gsap.quickTo(lens, "y", { duration: 0.22, ease: "power3.out" }),
     };
 
+    const task: HoverFrameTask = {
+      measure: (vp) => {
+        rectCacheRef.current = refreshCachedRect(mediaRef.current, rectCacheRef.current, vp);
+      },
+      mutate: () => {
+        const cache = rectCacheRef.current;
+        const pos = pointerPosRef.current;
+        const quick = quickRef.current;
+        if (!isHoveringRef.current || !cache || !pos || !quick) return;
+
+        const { rect } = cache;
+        const clampedX = Math.max(LENS_HALF, Math.min(rect.width - LENS_HALF, pos.x - rect.left));
+        const clampedY = Math.max(LENS_HALF, Math.min(rect.height - LENS_HALF, pos.y - rect.top));
+        if (lens.style.opacity !== "1") {
+          lens.style.opacity = "1";
+        }
+        quick.xTo(clampedX - LENS_HALF);
+        quick.yTo(clampedY - LENS_HALF);
+      },
+    };
+    taskRef.current = task;
+
     return () => {
+      cancelHoverTask(task);
+      taskRef.current = null;
+      isHoveringRef.current = false;
+      rectCacheRef.current = null;
+      pointerPosRef.current = null;
       quickRef.current = null;
+      lens.style.opacity = "";
     };
   }, [canHover]);
 
   const moveLens = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!canHover || e.pointerType !== "mouse" || !mediaRef.current || !quickRef.current) return;
-    const rect = mediaRef.current.getBoundingClientRect();
-    const clampedX = Math.max(LENS_HALF, Math.min(rect.width - LENS_HALF, e.clientX - rect.left));
-    const clampedY = Math.max(LENS_HALF, Math.min(rect.height - LENS_HALF, e.clientY - rect.top));
-    quickRef.current.xTo(clampedX - LENS_HALF);
-    quickRef.current.yTo(clampedY - LENS_HALF);
+    if (!canHover || e.pointerType !== "mouse" || !taskRef.current) return;
+    isHoveringRef.current = true;
+    pointerPosRef.current = { x: e.clientX, y: e.clientY };
+    scheduleHoverTask(taskRef.current);
+  };
+
+  const hideLens = () => {
+    isHoveringRef.current = false;
+    pointerPosRef.current = null;
+    rectCacheRef.current = null;
+    if (taskRef.current) cancelHoverTask(taskRef.current);
+    if (lensRef.current) lensRef.current.style.opacity = "";
   };
 
   return (
@@ -216,12 +379,13 @@ function ProjectMedia({ project, priority }: { project: ProjectItem; priority: b
       data-project-media
       onPointerEnter={(e) => {
         if (!canHover || e.pointerType !== "mouse") return;
+        rectCacheRef.current = null;
+        if (lensRef.current) lensRef.current.style.opacity = "1";
         moveLens(e);
-        setLensVisible(true);
       }}
       onPointerMove={moveLens}
-      onPointerLeave={() => setLensVisible(false)}
-      onPointerCancel={() => setLensVisible(false)}
+      onPointerLeave={hideLens}
+      onPointerCancel={hideLens}
       className="group/media relative aspect-[16/10] isolate overflow-hidden rounded-2xl border border-white/10 bg-[#252525]"
     >
       {/* Effect 1: Cinematic clip-path + subtle scale reveal wrapper */}
@@ -241,9 +405,7 @@ function ProjectMedia({ project, priority }: { project: ProjectItem; priority: b
           ref={lensRef}
           data-project-lens
           aria-hidden="true"
-          className={`liquid-lens-rim pointer-events-none absolute top-0 left-0 z-10 hidden h-[136px] w-[136px] overflow-hidden rounded-full border border-white/45 bg-[#252525] transition-opacity duration-200 md:block ${
-            lensVisible ? "opacity-100" : "opacity-0"
-          }`}
+          className="liquid-lens-rim pointer-events-none absolute top-0 left-0 z-10 hidden h-[136px] w-[136px] overflow-hidden rounded-full border border-white/45 bg-[#252525] opacity-0 transition-opacity duration-200 md:block"
         >
           <div className="relative h-full w-full">
             <Image
@@ -278,40 +440,33 @@ function ProjectCard({
 }) {
   const cardRef = useRef<HTMLElement | null>(null);
   const tiltRef = useRef<HTMLDivElement | null>(null);
+  const spotlightRef = useRef<HTMLDivElement | null>(null);
   const spotGlowRef = useRef<HTMLDivElement | null>(null);
-  const spotRafRef = useRef<number | null>(null);
+  const rectCacheRef = useRef<RectCache | null>(null);
+  const pointerPosRef = useRef<{ x: number; y: number } | null>(null);
+  const isHoveringRef = useRef(false);
+  const taskRef = useRef<HoverFrameTask | null>(null);
   const tiltQuickRef = useRef<{
     rx: gsap.QuickToFunc;
     ry: gsap.QuickToFunc;
     y: gsap.QuickToFunc;
   } | null>(null);
-  const [canInteract, setCanInteract] = useState(false);
-  const [spotlightActive, setSpotlightActive] = useState(false);
+  const canInteract = useFineHoverCapability();
 
   // Effects 2 & 4: Enable 3D tilt + spotlight strictly for desktop fine mouse pointers without reduced motion
   useEffect(() => {
-    const hoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const syncCapability = () => {
-      const enabled = hoverQuery.matches && !motionQuery.matches;
-      setCanInteract(enabled);
-      if (!enabled) setSpotlightActive(false);
-    };
-
-    syncCapability();
-    hoverQuery.addEventListener("change", syncCapability);
-    motionQuery.addEventListener("change", syncCapability);
-    return () => {
-      hoverQuery.removeEventListener("change", syncCapability);
-      motionQuery.removeEventListener("change", syncCapability);
-    };
-  }, []);
-
-  useEffect(() => {
     const cardEl = tiltRef.current;
+    const spotlightEl = spotlightRef.current;
     if (!canInteract || !cardEl) {
+      if (taskRef.current) {
+        cancelHoverTask(taskRef.current);
+        taskRef.current = null;
+      }
+      isHoveringRef.current = false;
+      rectCacheRef.current = null;
+      pointerPosRef.current = null;
       tiltQuickRef.current = null;
+      if (spotlightEl) spotlightEl.style.opacity = "";
       return;
     }
 
@@ -322,50 +477,63 @@ function ProjectCard({
       y: gsap.quickTo(cardEl, "y", { duration: 0.35, ease: "power3.out" }),
     };
 
+    const task: HoverFrameTask = {
+      measure: (vp) => {
+        rectCacheRef.current = refreshCachedRect(cardRef.current, rectCacheRef.current, vp);
+      },
+      mutate: () => {
+        const cache = rectCacheRef.current;
+        const pos = pointerPosRef.current;
+        if (!isHoveringRef.current || !cache || !pos) return;
+
+        const { rect } = cache;
+        const px = Math.max(0, Math.min(rect.width, pos.x - rect.left));
+        const py = Math.max(0, Math.min(rect.height, pos.y - rect.top));
+        const normX = px / rect.width - 0.5;
+        const normY = py / rect.height - 0.5;
+
+        if (spotlightRef.current && spotlightRef.current.style.opacity !== "1") {
+          spotlightRef.current.style.opacity = "1";
+        }
+
+        // Effect 4: Translate GPU-composited radial spotlight layer without repainting radial-gradient
+        if (spotGlowRef.current) {
+          spotGlowRef.current.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+        }
+
+        // Effect 2: Subtle controlled 3D perspective tilt (±3.2deg max)
+        tiltQuickRef.current?.rx(-normY * 6.4);
+        tiltQuickRef.current?.ry(normX * 6.4);
+        tiltQuickRef.current?.y(-3);
+      },
+    };
+    taskRef.current = task;
+
     return () => {
-      if (spotRafRef.current !== null) cancelAnimationFrame(spotRafRef.current);
+      cancelHoverTask(task);
+      taskRef.current = null;
+      isHoveringRef.current = false;
+      rectCacheRef.current = null;
+      pointerPosRef.current = null;
+      if (spotlightEl) spotlightEl.style.opacity = "";
       gsap.set(cardEl, { clearProps: "rotationX,rotationY,y,transformPerspective,transformOrigin" });
       tiltQuickRef.current = null;
     };
   }, [canInteract]);
 
   const onCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!canInteract || e.pointerType !== "mouse" || !cardRef.current) return;
-    const measureEl = cardRef.current;
-    const clientX = e.clientX;
-    const clientY = e.clientY;
-
-    if (spotRafRef.current !== null) cancelAnimationFrame(spotRafRef.current);
-    spotRafRef.current = requestAnimationFrame(() => {
-      const rect = measureEl.getBoundingClientRect();
-      if (!rect.width || !rect.height) {
-        spotRafRef.current = null;
-        return;
-      }
-      const px = Math.max(0, Math.min(rect.width, clientX - rect.left));
-      const py = Math.max(0, Math.min(rect.height, clientY - rect.top));
-      const normX = px / rect.width - 0.5;
-      const normY = py / rect.height - 0.5;
-
-      // Effect 4: Translate GPU-composited radial spotlight layer without repainting radial-gradient
-      if (spotGlowRef.current) {
-        spotGlowRef.current.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
-      }
-
-      // Effect 2: Subtle controlled 3D perspective tilt (±3.2deg max)
-      tiltQuickRef.current?.rx(-normY * 6.4);
-      tiltQuickRef.current?.ry(normX * 6.4);
-      tiltQuickRef.current?.y(-3);
-      spotRafRef.current = null;
-    });
+    if (!canInteract || e.pointerType !== "mouse" || !taskRef.current) return;
+    isHoveringRef.current = true;
+    pointerPosRef.current = { x: e.clientX, y: e.clientY };
+    scheduleHoverTask(taskRef.current);
   };
 
   const resetCard = () => {
-    if (spotRafRef.current !== null) {
-      cancelAnimationFrame(spotRafRef.current);
-      spotRafRef.current = null;
-    }
-    setSpotlightActive(false);
+    isHoveringRef.current = false;
+    pointerPosRef.current = null;
+    rectCacheRef.current = null;
+    if (taskRef.current) cancelHoverTask(taskRef.current);
+    if (spotlightRef.current) spotlightRef.current.style.opacity = "";
     tiltQuickRef.current?.rx(0);
     tiltQuickRef.current?.ry(0);
     tiltQuickRef.current?.y(0);
@@ -386,21 +554,21 @@ function ProjectCard({
           data-project-tilt
           onPointerEnter={(e) => {
             if (!canInteract || e.pointerType !== "mouse") return;
-            setSpotlightActive(true);
+            rectCacheRef.current = null;
+            if (spotlightRef.current) spotlightRef.current.style.opacity = "1";
             onCardPointerMove(e);
           }}
           onPointerMove={onCardPointerMove}
           onPointerLeave={resetCard}
           onPointerCancel={resetCard}
-          className="card-dark-editorial group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-5 transition-[border-color,box-shadow] duration-300 hover:border-[#F07845]/50 hover:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.48)] hover:will-change-transform sm:p-6"
+          className="card-dark-editorial group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-5 transition-[border-color] duration-200 hover:border-[#F07845]/50 hover:will-change-transform sm:p-6"
         >
           {/* Effect 4: Cursor-following subtle radial spotlight (strictly behind z-10 content) */}
           <div
+            ref={spotlightRef}
             aria-hidden="true"
             data-project-spotlight
-            className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-300 ${
-              spotlightActive ? "opacity-100" : "opacity-0"
-            }`}
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-0 transition-opacity duration-300"
           >
             {canInteract && (
               <div

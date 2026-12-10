@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { skillCategories } from "@/lib/data";
 
 const bentoGroups = [
@@ -57,11 +57,39 @@ const bentoGroups = [
 
 export default function Skills() {
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const leftMarqueeRef = useRef<HTMLDivElement | null>(null);
+  const rightMarqueeRef = useRef<HTMLDivElement | null>(null);
   const allSkillNames = skillCategories.flatMap((cat) => cat.skills.map((s) => s.name));
   const reversedSkillNames = [...allSkillNames].reverse();
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const setPlayState = (running: boolean) => {
+      const state = running ? "" : "paused";
+      if (leftMarqueeRef.current) leftMarqueeRef.current.style.animationPlayState = state;
+      if (rightMarqueeRef.current) rightMarqueeRef.current.style.animationPlayState = state;
+    };
+
+    setPlayState(false);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const isVisible = Boolean(entries[0]?.isIntersecting);
+        setPlayState(isVisible);
+      },
+      { threshold: 0.01 },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       id="skills"
       className="relative scroll-mt-24 border-t border-[#252525]/10 bg-[#F5F3EE] py-24 text-[#252525] sm:py-32"
     >
@@ -148,7 +176,10 @@ export default function Skills() {
 
         {/* Counter-Scrolling Dual-Track Tech Marquee matching screenshot */}
         <div className="mt-12 space-y-3 overflow-hidden rounded-3xl border border-[#252525]/10 bg-[#FFFFFF] py-5 shadow-editorial">
-          <div className="animate-marquee-left flex w-max items-center gap-8 whitespace-nowrap px-4">
+          <div
+            ref={leftMarqueeRef}
+            className="animate-marquee-left flex w-max items-center gap-8 whitespace-nowrap px-4"
+          >
             {[...allSkillNames, ...allSkillNames].map((name, idx) => (
               <span
                 key={`left-${name}-${idx}`}
@@ -159,7 +190,10 @@ export default function Skills() {
               </span>
             ))}
           </div>
-          <div className="animate-marquee-right flex w-max items-center gap-8 whitespace-nowrap px-4">
+          <div
+            ref={rightMarqueeRef}
+            className="animate-marquee-right flex w-max items-center gap-8 whitespace-nowrap px-4"
+          >
             {[...reversedSkillNames, ...reversedSkillNames].map((name, idx) => (
               <span
                 key={`right-${name}-${idx}`}

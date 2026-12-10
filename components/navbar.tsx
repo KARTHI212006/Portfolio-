@@ -48,7 +48,7 @@ export default function Navbar() {
       <nav
         aria-label="Primary"
         className={cn(
-          "mx-auto flex max-w-6xl items-center justify-between rounded-full border bg-[#FFFFFF]/90 px-4 py-2.5 text-[#252525] backdrop-blur-xl transition-all duration-300 sm:px-6",
+          "mx-auto flex max-w-6xl items-center justify-between rounded-full border bg-[#FFFFFF]/95 px-4 py-2.5 text-[#252525] transition-[border-color,box-shadow] duration-200 sm:px-6",
           scrolled
             ? "border-[#252525]/15 shadow-editorial-hover"
             : "border-[#252525]/10 shadow-editorial",

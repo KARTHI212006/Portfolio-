@@ -28,8 +28,8 @@ export default function About() {
   const words = MANIFESTO_TEXT.split(" ");
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia(sectionRef);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".about-scrub-word",
         { opacity: 0.5 },
@@ -45,9 +45,9 @@ export default function About() {
           },
         },
       );
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (
@@ -88,7 +88,7 @@ export default function About() {
                 src="/images/profile.jpg"
                 alt="Portrait of Karthikeyan S."
                 fill
-                priority
+                loading="lazy"
                 sizes="(max-width: 1024px) 100vw, 33vw"
                 className="object-cover object-[50%_18%] transition-transform duration-500 hover:scale-[1.03]"
               />
@@ -96,7 +96,7 @@ export default function About() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#252525]/80 via-transparent to-transparent"
               />
-              <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-xl border border-white/15 bg-[#252525]/85 px-3.5 py-2 backdrop-blur-md">
+              <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-xl border border-white/15 bg-[#252525]/[0.92] px-3.5 py-2">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-[#F5F3EE]">
                   {personalInfo.name}
                 </span>

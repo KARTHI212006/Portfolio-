@@ -131,17 +131,17 @@ export function HeroScene() {
     camera.position.set(0, 0, 6.8);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: !isMobile,
+      antialias: false,
       alpha: true,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.5));
     renderer.setSize(width, height);
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     // 1. Harmonic crystalline wireframe sculpture with formation intro
-    const coreGeo = new THREE.IcosahedronGeometry(2.05, isMobile ? 10 : 14);
+    const coreGeo = new THREE.IcosahedronGeometry(2.05, isMobile ? 9 : 12);
     const uniforms = {
       uTime: { value: 0 },
       uMouseX: { value: 0 },
@@ -238,6 +238,7 @@ export function HeroScene() {
     let frameId = 0;
 
     const onPointerMove = (e: PointerEvent) => {
+      if (!isVisible || document.hidden) return;
       targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
       targetMouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
     };
@@ -253,15 +254,17 @@ export function HeroScene() {
     };
     window.addEventListener("resize", onResize);
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
 
-    const animate = () => {
+    const animate = (timestamp?: number) => {
       if (!isVisible || document.hidden) {
         frameId = 0;
         return;
       }
       frameId = window.requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
+      timer.update(timestamp);
+      const elapsed = timer.getElapsed();
 
       uniforms.uTime.value = elapsed;
       uniforms.uFormation.value += (1 - uniforms.uFormation.value) * 0.055;
@@ -304,7 +307,7 @@ export function HeroScene() {
         const nextVisible = Boolean(entries[0]?.isIntersecting);
         isVisible = nextVisible;
         if (isVisible && frameId === 0) {
-          clock.getDelta();
+          timer.reset();
           animate();
         }
       },
@@ -314,7 +317,7 @@ export function HeroScene() {
 
     const onVisibilityChange = () => {
       if (!document.hidden && isVisible && frameId === 0) {
-        clock.getDelta();
+        timer.reset();
         animate();
       }
     };
@@ -325,6 +328,7 @@ export function HeroScene() {
     return () => {
       isVisible = false;
       if (frameId) window.cancelAnimationFrame(frameId);
+      timer.dispose();
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("pointermove", onPointerMove);
