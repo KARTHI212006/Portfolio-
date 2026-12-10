@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowUpRight, Github, Instagram, Linkedin, Mail } from "lucide-react";
 import { personalInfo } from "@/lib/data";
 
 type Fields = { name: string; email: string; message: string };
 type Errors = Partial<Record<keyof Fields, string>>;
+type Status = "idle" | "sending" | "sent" | "limited" | "unavailable";
 
 const inputClass =
   "mt-2 w-full rounded-2xl border border-line bg-panel px-4 py-3 text-base text-fg placeholder:text-muted/70 transition-colors focus:border-red focus:outline-none focus-visible:outline-offset-0 aria-[invalid=true]:border-red";
@@ -13,13 +14,23 @@ const inputClass =
 export default function Contact() {
   const [fields, setFields] = useState<Fields>({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState<Errors>({});
-  const [opened, setOpened] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
+  const startedAt = useRef(Date.now());
+  const honeypot = useRef<HTMLInputElement>(null);
 
   const update = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setFields((f) => ({ ...f, [k]: e.target.value }));
 
-  const submit = (e: React.FormEvent) => {
+  // Fallback used only when the message service is unavailable: opens the visitor's email app.
+  const mailtoHref = () => {
+    const subject = encodeURIComponent(`Portfolio enquiry from ${fields.name.trim() || "a visitor"}`);
+    const body = encodeURIComponent(`${fields.message.trim()}\n\nFrom: ${fields.name.trim()} <${fields.email.trim()}>`);
+    return `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
+  };
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === "sending") return;
     const next: Errors = {};
     if (fields.name.trim().length < 2) next.name = "Enter your name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim())) next.email = "Enter a valid email address.";
@@ -27,11 +38,35 @@ export default function Contact() {
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    // Static hosting has no server, so this opens the visitor's email app with the message filled in.
-    const subject = encodeURIComponent(`Portfolio enquiry from ${fields.name.trim()}`);
-    const body = encodeURIComponent(`${fields.message.trim()}\n\nFrom: ${fields.name.trim()} <${fields.email.trim()}>`);
-    window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
-    setOpened(true);
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: fields.name,
+          email: fields.email,
+          message: fields.message,
+          company: honeypot.current?.value ?? "",
+          startedAt: startedAt.current,
+        }),
+      });
+      if (res.status === 201) {
+        setFields({ name: "", email: "", message: "" });
+        startedAt.current = Date.now();
+        setStatus("sent");
+      } else if (res.status === 422) {
+        const data = (await res.json()) as { errors?: Errors };
+        setErrors(data.errors ?? {});
+        setStatus("idle");
+      } else if (res.status === 429) {
+        setStatus("limited");
+      } else {
+        setStatus("unavailable");
+      }
+    } catch {
+      setStatus("unavailable");
+    }
   };
 
   const socials = [
@@ -84,9 +119,14 @@ export default function Contact() {
             data-reveal
             onSubmit={submit}
             noValidate
-            className="rounded-3xl border border-line bg-panel p-6 shadow-card sm:p-8"
+            className="relative rounded-3xl border border-line bg-panel p-6 shadow-card sm:p-8"
             aria-label="Contact form"
           >
+            {/* Honeypot: hidden from people and assistive tech; bots tend to fill it in. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+              <label htmlFor="c-company">Company</label>
+              <input id="c-company" ref={honeypot} name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
+            </div>
             <div>
               <label htmlFor="c-name" className="label text-muted">
                 Name
@@ -152,15 +192,25 @@ export default function Contact() {
                 </p>
               )}
             </div>
-            <button type="submit" className="btn-red mt-7 w-full sm:w-auto">
-              Open in email app
+            <button type="submit" disabled={status === "sending"} className="btn-red mt-7 w-full disabled:opacity-60 sm:w-auto">
+              {status === "sending" ? "Sending…" : "Send message"}
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <p className="mt-4 text-sm text-muted" aria-live="polite">
-              {opened
-                ? "Your email app should have opened with the message ready to send. If not, email me directly using the address on the left."
-                : "This opens your email app with the message filled in."}
-            </p>
+            <div className="mt-4 text-sm text-muted" aria-live="polite" role="status">
+              {status === "idle" && "Your message is sent to my inbox and I'll reply by email."}
+              {status === "sending" && "Sending your message…"}
+              {status === "sent" && "Thanks! Your message was sent. I'll reply by email."}
+              {status === "limited" && "You've sent several messages recently. Please try again a little later, or email me directly."}
+              {status === "unavailable" && (
+                <>
+                  The message could not be sent from here right now.{" "}
+                  <a href={mailtoHref()} className="text-fg underline underline-offset-4">
+                    Open your email app instead
+                  </a>
+                  .
+                </>
+              )}
+            </div>
           </form>
         </div>
       </div>
