@@ -154,7 +154,7 @@ function CaseStudy({ p }: { p: ProjectItem }) {
 const LENS_SIZE = 136;
 const LENS_HALF = LENS_SIZE / 2;
 
-function ProjectMedia({ project }: { project: ProjectItem }) {
+function ProjectMedia({ project, priority }: { project: ProjectItem; priority: boolean }) {
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const lensRef = useRef<HTMLDivElement | null>(null);
   const quickRef = useRef<{
@@ -224,14 +224,17 @@ function ProjectMedia({ project }: { project: ProjectItem }) {
       onPointerCancel={() => setLensVisible(false)}
       className="group/media relative aspect-[16/10] isolate overflow-hidden rounded-2xl border border-white/10 bg-[#252525]"
     >
-      <Image
-        src={project.image}
-        alt={`${project.title} project preview`}
-        fill
-        loading="eager"
-        sizes="(max-width: 768px) 100vw, 50vw"
-        className="object-cover transition-transform duration-500 ease-out group-hover/media:scale-[1.03]"
-      />
+      {/* Effect 1: Cinematic clip-path + subtle scale reveal wrapper */}
+      <div data-project-image-reveal className="relative h-full w-full">
+        <Image
+          src={project.image}
+          alt={`${project.title} project preview`}
+          fill
+          loading={priority ? "eager" : "lazy"}
+          sizes="(max-width: 768px) 100vw, 50vw"
+          className="object-cover transition-transform duration-500 ease-out group-hover/media:scale-[1.03]"
+        />
+      </div>
 
       {canHover && (
         <div
@@ -248,7 +251,7 @@ function ProjectMedia({ project }: { project: ProjectItem }) {
               alt=""
               fill
               sizes="136px"
-              loading="eager"
+              loading={priority ? "eager" : "lazy"}
               className="scale-125 object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#252525]/80 via-transparent to-transparent" />
@@ -264,26 +267,307 @@ function ProjectMedia({ project }: { project: ProjectItem }) {
   );
 }
 
+function ProjectCard({
+  p,
+  index,
+  total,
+}: {
+  p: ProjectItem;
+  index: number;
+  total: string;
+}) {
+  const tiltRef = useRef<HTMLDivElement | null>(null);
+  const spotRafRef = useRef<number | null>(null);
+  const tiltQuickRef = useRef<{
+    rx: gsap.QuickToFunc;
+    ry: gsap.QuickToFunc;
+    y: gsap.QuickToFunc;
+  } | null>(null);
+  const [canInteract, setCanInteract] = useState(false);
+  const [spotlightActive, setSpotlightActive] = useState(false);
+
+  // Effects 2 & 4: Enable 3D tilt + spotlight strictly for desktop fine mouse pointers without reduced motion
+  useEffect(() => {
+    const hoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const syncCapability = () => {
+      const enabled = hoverQuery.matches && !motionQuery.matches;
+      setCanInteract(enabled);
+      if (!enabled) setSpotlightActive(false);
+    };
+
+    syncCapability();
+    hoverQuery.addEventListener("change", syncCapability);
+    motionQuery.addEventListener("change", syncCapability);
+    return () => {
+      hoverQuery.removeEventListener("change", syncCapability);
+      motionQuery.removeEventListener("change", syncCapability);
+    };
+  }, []);
+
+  useEffect(() => {
+    const cardEl = tiltRef.current;
+    if (!canInteract || !cardEl) {
+      tiltQuickRef.current = null;
+      return;
+    }
+
+    gsap.set(cardEl, { transformPerspective: 1100, transformOrigin: "center center" });
+    tiltQuickRef.current = {
+      rx: gsap.quickTo(cardEl, "rotationX", { duration: 0.35, ease: "power3.out" }),
+      ry: gsap.quickTo(cardEl, "rotationY", { duration: 0.35, ease: "power3.out" }),
+      y: gsap.quickTo(cardEl, "y", { duration: 0.35, ease: "power3.out" }),
+    };
+
+    return () => {
+      if (spotRafRef.current !== null) cancelAnimationFrame(spotRafRef.current);
+      gsap.set(cardEl, { clearProps: "rotationX,rotationY,y,transformPerspective,transformOrigin" });
+      tiltQuickRef.current = null;
+    };
+  }, [canInteract]);
+
+  const onCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canInteract || e.pointerType !== "mouse" || !tiltRef.current) return;
+    const el = tiltRef.current;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+
+    if (spotRafRef.current !== null) cancelAnimationFrame(spotRafRef.current);
+    spotRafRef.current = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      const px = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const py = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      const normX = px / rect.width - 0.5;
+      const normY = py / rect.height - 0.5;
+
+      // Effect 4: Update radial spotlight position via CSS custom properties (z-0 behind z-10 text)
+      el.style.setProperty("--spot-x", `${px.toFixed(1)}px`);
+      el.style.setProperty("--spot-y", `${py.toFixed(1)}px`);
+
+      // Effect 2: Subtle controlled 3D perspective tilt (±3.2deg max)
+      tiltQuickRef.current?.rx(-normY * 6.4);
+      tiltQuickRef.current?.ry(normX * 6.4);
+      tiltQuickRef.current?.y(-3);
+      spotRafRef.current = null;
+    });
+  };
+
+  const resetCard = () => {
+    if (spotRafRef.current !== null) {
+      cancelAnimationFrame(spotRafRef.current);
+      spotRafRef.current = null;
+    }
+    setSpotlightActive(false);
+    tiltQuickRef.current?.rx(0);
+    tiltQuickRef.current?.ry(0);
+    tiltQuickRef.current?.y(0);
+  };
+
+  const num = String(index + 1).padStart(2, "0");
+
+  return (
+    <article
+      data-project-card
+      style={{ zIndex: index + 1 }}
+      className="relative"
+    >
+      <div
+        ref={tiltRef}
+        data-project-tilt
+        onPointerEnter={(e) => {
+          if (!canInteract || e.pointerType !== "mouse") return;
+          setSpotlightActive(true);
+          onCardPointerMove(e);
+        }}
+        onPointerMove={onCardPointerMove}
+        onPointerLeave={resetCard}
+        onPointerCancel={resetCard}
+        className="card-dark-editorial group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-5 hover:border-[#F07845]/50 hover:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.48)] sm:p-6"
+      >
+        {/* Effect 4: Cursor-following subtle radial spotlight (strictly behind z-10 content) */}
+        <div
+          aria-hidden="true"
+          data-project-spotlight
+          className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-300 ${
+            spotlightActive ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            background:
+              "radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 30%), rgba(240, 120, 69, 0.14), rgba(232, 93, 134, 0.05) 42%, transparent 72%)",
+          }}
+        />
+
+        <div className="relative z-10">
+          <ProjectMedia project={p} priority={index < 2} />
+
+          <div className="mt-5 flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
+            <span className="askane-accent-text font-bold">
+              PROJECT {num} / {total}
+            </span>
+            <span className="text-white/30">·</span>
+            <span className="text-[#F5F3EE]/80">{p.category}</span>
+            <span className="rounded-full border border-[#F07845]/35 bg-[#F07845]/10 px-2.5 py-0.5 text-[10px] text-[#F07845]">
+              {p.badge}
+            </span>
+          </div>
+
+          <h3 className="mt-3 font-heading text-xl font-bold tracking-tight text-[#F5F3EE] sm:text-2xl">
+            {p.title}
+          </h3>
+          <p className="mt-2.5 text-sm leading-relaxed text-[#F5F3EE]/80">{p.shortDesc}</p>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {p.tech.map((t) => (
+              <span
+                key={t}
+                className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-[#F5F3EE]/85"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-6 flex flex-wrap items-center gap-3">
+          <Dialog.Root>
+            <Dialog.Trigger className="btn-orange min-h-[38px] px-4 font-mono text-xs font-semibold">
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Detailed Case Study</span>
+              <span className="sr-only"> for {p.title}</span>
+            </Dialog.Trigger>
+            <CaseStudy p={p} />
+          </Dialog.Root>
+          <ProjectLinks p={p} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
 const filters = ["All", ...Array.from(new Set(projectsList.map((p) => p.category)))];
 
 export default function Projects() {
   const [active, setActive] = useState("All");
+  const sectionRef = useRef<HTMLElement | null>(null);
   const isFirstFilterRender = useRef(true);
 
   const shown = active === "All" ? projectsList : projectsList.filter((p) => p.category === active);
+  const totalLabel = String(projectsList.length).padStart(2, "0");
 
-  // Recalculate downstream ScrollTrigger positions when filtered project count changes layout height
+  // Effects 1 & 5: GSAP ScrollTrigger cinematic image clip-path reveal + layered stacking cards synced with Lenis
   useEffect(() => {
+    const scope = sectionRef.current;
+    if (!scope) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cards = gsap.utils.toArray<HTMLElement>("[data-project-card]");
+        const imageReveals = gsap.utils.toArray<HTMLElement>("[data-project-image-reveal]");
+
+        // Effect 1: Cinematic image reveal via lightweight GPU clipPath + subtle scale
+        imageReveals.forEach((el) => {
+          gsap.fromTo(
+            el,
+            { clipPath: "inset(10% 0% 0% 0% round 1rem)", opacity: 0.72, scale: 1.06 },
+            {
+              clipPath: "inset(0% 0% 0% 0% round 1rem)",
+              opacity: 1,
+              scale: 1,
+              duration: 0.68,
+              ease: "power3.out",
+              clearProps: "clipPath,transform,opacity",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 92%",
+                once: true,
+              },
+            },
+          );
+        });
+
+        // Effect 5: Desktop layered stacking depth vs mobile simple vertical reveal
+        mm.add("(min-width: 768px)", () => {
+          cards.forEach((card, i) => {
+            gsap.fromTo(
+              card,
+              { y: 28, scale: 0.965, opacity: 0.86 },
+              {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.6,
+                ease: "power3.out",
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top 94%",
+                  once: true,
+                },
+              },
+            );
+
+            // Subtle layered stack recede for earlier cards while leaving final row at full focus
+            if (i < cards.length - 1) {
+              gsap.fromTo(
+                card,
+                { scale: 1, opacity: 1 },
+                {
+                  scale: 0.975,
+                  opacity: 0.92,
+                  ease: "none",
+                  immediateRender: false,
+                  scrollTrigger: {
+                    trigger: card,
+                    start: "bottom 58%",
+                    end: "bottom 12%",
+                    scrub: 0.35,
+                  },
+                },
+              );
+            }
+          });
+        });
+
+        mm.add("(max-width: 767px)", () => {
+          cards.forEach((card) => {
+            gsap.fromTo(
+              card,
+              { y: 18, scale: 0.985, opacity: 0.88 },
+              {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.48,
+                ease: "power3.out",
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top 94%",
+                  once: true,
+                },
+              },
+            );
+          });
+        });
+      });
+
+      return () => mm.revert();
+    }, scope);
+
     if (isFirstFilterRender.current) {
       isFirstFilterRender.current = false;
-      return;
+    } else {
+      requestAnimationFrame(() => ScrollTrigger.refresh());
     }
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(id);
+
+    return () => ctx.revert();
   }, [active]);
 
   return (
     <section
+      ref={sectionRef}
       id="projects"
       className="relative scroll-mt-24 border-t border-[#252525]/15 bg-[#252525] py-24 text-[#F5F3EE] sm:py-32"
     >
@@ -329,60 +613,9 @@ export default function Projects() {
 
         {/* 2-Column Editorial Card Grid matching screenshot layout (zero mobile pin gap) */}
         <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
-          {shown.map((p, i) => {
-            const num = String(i + 1).padStart(2, "0");
-            const total = String(projectsList.length).padStart(2, "0");
-            return (
-              <article
-                key={p.id}
-                data-reveal
-                className="card-dark-editorial group flex flex-col justify-between rounded-3xl p-5 hover:border-[#F07845]/50 sm:p-6"
-              >
-                <div>
-                  <ProjectMedia project={p} />
-
-                  <div className="mt-5 flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-                    <span className="askane-accent-text font-bold">
-                      PROJECT {num} / {total}
-                    </span>
-                    <span className="text-white/30">·</span>
-                    <span className="text-[#F5F3EE]/80">{p.category}</span>
-                    <span className="rounded-full border border-[#F07845]/35 bg-[#F07845]/10 px-2.5 py-0.5 text-[10px] text-[#F07845]">
-                      {p.badge}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-3 font-heading text-xl font-bold tracking-tight text-[#F5F3EE] sm:text-2xl">
-                    {p.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#F5F3EE]/80">{p.shortDesc}</p>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {p.tech.map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-[#F5F3EE]/85"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Dialog.Root>
-                    <Dialog.Trigger className="btn-orange min-h-[38px] px-4 font-mono text-xs font-semibold">
-                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Detailed Case Study</span>
-                      <span className="sr-only"> for {p.title}</span>
-                    </Dialog.Trigger>
-                    <CaseStudy p={p} />
-                  </Dialog.Root>
-                  <ProjectLinks p={p} />
-                </div>
-              </article>
-            );
-          })}
+          {shown.map((p, i) => (
+            <ProjectCard key={p.id} p={p} index={i} total={totalLabel} />
+          ))}
         </div>
       </div>
     </section>

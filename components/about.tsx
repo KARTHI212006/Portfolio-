@@ -80,7 +80,10 @@ export default function About() {
 
           {/* Tile 2: Tall Framed Portrait */}
           <div className="flex flex-col rounded-3xl border border-[#252525]/12 bg-[#FFFFFF] p-3 shadow-editorial lg:col-span-4 lg:row-span-2">
-            <div className="relative aspect-[4/5] w-full flex-1 overflow-hidden rounded-2xl bg-[#252525] lg:aspect-auto lg:min-h-[420px]">
+            <div
+              data-image-reveal
+              className="relative aspect-[4/5] w-full flex-1 overflow-hidden rounded-2xl bg-[#252525] lg:aspect-auto lg:min-h-[420px]"
+            >
               <Image
                 src="/images/profile.jpg"
                 alt="Portrait of Karthikeyan S."

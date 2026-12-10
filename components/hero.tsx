@@ -25,7 +25,7 @@ export default function Hero() {
       {/* Centered Monumental Typographic Monolith (Screenshot Layout) */}
       <div className="relative z-10 mx-auto my-auto flex w-full max-w-5xl flex-col items-center px-4 text-center sm:px-6">
         <div
-          data-reveal
+          data-hero-badge
           className="inline-flex items-center gap-2 rounded-full border border-[#252525]/15 bg-[#FFFFFF]/90 px-4 py-1.5 backdrop-blur-md shadow-editorial"
         >
           <Sparkles className="h-3.5 w-3.5 text-[#F07845]" aria-hidden="true" />
@@ -36,25 +36,39 @@ export default function Hero() {
 
         <h1
           id="hero-title"
-          data-reveal
+          aria-label={`${personalInfo.name.toUpperCase()}. ${personalInfo.role}`}
           className="mt-7 font-heading text-[clamp(2.85rem,8vw,6.25rem)] font-bold leading-[0.92] tracking-[-0.045em] text-[#252525]"
         >
-          {personalInfo.name.toUpperCase()}.
-          <span className="askane-accent-text mt-2 block text-[clamp(1.8rem,4.4vw,3.35rem)] font-semibold italic tracking-tight">
-            {personalInfo.role}
+          <span className="flex flex-wrap justify-center gap-x-[0.24em]">
+            {`${personalInfo.name.toUpperCase()}.`.split(" ").map((word, idx) => (
+              <span key={`name-${idx}`} className="inline-block overflow-hidden py-[0.04em]">
+                <span data-hero-word className="inline-block">
+                  {word}
+                </span>
+              </span>
+            ))}
+          </span>
+          <span className="mt-2 flex flex-wrap justify-center gap-x-[0.26em] text-[clamp(1.8rem,4.4vw,3.35rem)] font-semibold italic tracking-tight">
+            {personalInfo.role.split(" ").map((word, idx) => (
+              <span key={`role-${idx}`} className="inline-block overflow-hidden py-[0.06em]">
+                <span data-hero-word className="askane-accent-text inline-block">
+                  {word}
+                </span>
+              </span>
+            ))}
           </span>
         </h1>
 
         <p
-          data-reveal
+          data-hero-desc
           className="mt-6 max-w-2xl rounded-2xl border border-[#252525]/12 bg-[#FFFFFF]/88 px-5 py-3.5 font-sans text-sm leading-relaxed text-[#4D4C46] shadow-editorial backdrop-blur-md sm:text-base"
         >
           {personalInfo.bio} Engineering responsive web applications, Java and MySQL backend systems,
           and IoT prototypes with practical precision.
         </p>
 
-        <div data-reveal className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <a href="#projects" className="btn-orange group inline-flex items-center gap-2 px-7">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <a data-hero-cta href="#projects" className="btn-orange group inline-flex items-center gap-2 px-7">
             <span>Explore Projects</span>
             <ArrowDownRight
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
@@ -62,7 +76,7 @@ export default function Hero() {
             />
           </a>
 
-          <a href="#contact" className="btn-surface group inline-flex items-center gap-2 px-7">
+          <a data-hero-cta href="#contact" className="btn-surface group inline-flex items-center gap-2 px-7">
             <span>Initiate Contact</span>
             <ArrowUpRight
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -73,7 +87,7 @@ export default function Hero() {
       </div>
 
       {/* Bottom Telemetry Dock (Screenshot Layout) */}
-      <div data-reveal className="relative z-10 mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6">
+      <div data-hero-dock className="relative z-10 mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#252525]/12 bg-[#FFFFFF]/90 px-5 py-3.5 shadow-editorial backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-5 font-mono text-[11px] uppercase tracking-wider text-[#77766F]">
             <span>
