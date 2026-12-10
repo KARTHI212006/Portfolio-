@@ -1,4 +1,5 @@
 import { skillCategories } from "@/lib/data";
+import LearningTimeline from "@/components/learning-timeline";
 
 export default function Skills() {
   return (
@@ -37,6 +38,7 @@ export default function Skills() {
             ))}
           </div>
         </div>
+        <LearningTimeline />
       </div>
     </section>
   );

@@ -99,6 +99,37 @@
   }
 }
 
+/* Page and dialog transitions (CSS only, transform/opacity). Disabled for reduced-motion below. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-in {
+    animation: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .dialog-overlay[data-state="open"] {
+    animation: fade-in 0.2s ease-out both;
+  }
+  .dialog-content[data-state="open"] {
+    animation: dialog-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px)) scale(0.98);
+  }
+}
+
 @keyframes reveal-failsafe {
   to {
     opacity: 1;

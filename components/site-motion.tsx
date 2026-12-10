@@ -78,6 +78,31 @@ export default function SiteMotion() {
       }
     });
 
+    // Magnetic buttons: a small pull toward the pointer, only for [data-magnetic] elements, only while hovered,
+    // only with a fine pointer and motion allowed. No global mouse tracking.
+    mm.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", () => {
+      const cleanups = gsap.utils.toArray<HTMLElement>("[data-magnetic]").map((el) => {
+        const x = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3.out" });
+        const y = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3.out" });
+        const onMove = (e: PointerEvent) => {
+          const r = el.getBoundingClientRect();
+          x((e.clientX - (r.left + r.width / 2)) * 0.18);
+          y((e.clientY - (r.top + r.height / 2)) * 0.18);
+        };
+        const onLeave = () => {
+          x(0);
+          y(0);
+        };
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerleave", onLeave);
+        return () => {
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerleave", onLeave);
+        };
+      });
+      return () => cleanups.forEach((c) => c());
+    });
+
     mm.add("(prefers-reduced-motion: reduce)", () => {
       gsap.set("[data-hero], [data-reveal]", { opacity: 1, y: 0, clearProps: "transform" });
     });
