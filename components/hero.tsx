@@ -16,11 +16,11 @@ export default function Hero() {
       {/* Subtle warm editorial atmospheric radials */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[-12%] left-[-8%] h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(240,120,69,0.12)_0%,transparent_70%)]"
+        className="pointer-events-none absolute top-[-12%] left-[-8%] h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(240,120,69,0.12)_0%,transparent_70%)] md:z-[1]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-8%] bottom-[5%] h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(232,93,134,0.1)_0%,transparent_70%)]"
+        className="pointer-events-none absolute right-[-8%] bottom-[5%] h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(232,93,134,0.1)_0%,transparent_70%)] md:z-[1]"
       />
 
       {/* Centered 3D WebGL Particle Constellation & Wireframe Core behind Hero text */}
@@ -78,7 +78,7 @@ export default function Hero() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <a data-hero-cta href="#projects" className="btn-orange group inline-flex items-center gap-2 px-7">
+          <a data-hero-cta href="#projects" className="btn-orange group inline-flex items-center gap-2 px-7 md:will-change-transform">
             <span>Explore Projects</span>
             <ArrowDownRight
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
@@ -86,7 +86,7 @@ export default function Hero() {
             />
           </a>
 
-          <a data-hero-cta href="#contact" className="btn-surface group inline-flex items-center gap-2 px-7">
+          <a data-hero-cta href="#contact" className="btn-surface group inline-flex items-center gap-2 px-7 md:will-change-transform">
             <span>Initiate Contact</span>
             <ArrowUpRight
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

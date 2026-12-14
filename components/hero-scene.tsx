@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
 
 const CORE_VERTEX_SHADER = `
@@ -81,8 +81,98 @@ const CORE_FRAGMENT_SHADER = `
   }
 `;
 
+const PARTICLE_VERTEX_SHADER = `
+  attribute float aIndex;
+  attribute vec3 aColor;
+  uniform float uTime;
+  uniform float uSpread;
+  uniform float uMouseX;
+  uniform float uMouseY;
+  uniform float uPointScale;
+  varying vec3 vColor;
+
+  void main() {
+    vColor = aColor;
+    float wave = sin(uTime * 0.9 + aIndex * 0.08) * 0.06;
+    vec3 pos = position * (1.0 + wave + uSpread) + vec3(uMouseX, uMouseY, 0.0);
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    gl_PointSize = uPointScale / -mvPosition.z;
+  }
+`;
+
+const PARTICLE_FRAGMENT_SHADER = `
+  uniform float uOpacity;
+  varying vec3 vColor;
+
+  void main() {
+    gl_FragColor = vec4(vColor, uOpacity);
+    #include <colorspace_fragment>
+  }
+`;
+
+function createDesktopCoreWireframeGeometry(radius: number, detail: number): THREE.BufferGeometry {
+  const rawGeo = new THREE.IcosahedronGeometry(radius, detail);
+  const posAttr = rawGeo.getAttribute("position");
+  const vertexMap = new Map<number, number>();
+  const uniquePositions: number[] = [];
+  const uniqueNormals: number[] = [];
+  const triIndices = new Uint16Array(posAttr.count);
+
+  for (let i = 0; i < posAttr.count; i++) {
+    const x = posAttr.getX(i);
+    const y = posAttr.getY(i);
+    const z = posAttr.getZ(i);
+    const ix = Math.round(x * 1e4) + 32768;
+    const iy = Math.round(y * 1e4) + 32768;
+    const iz = Math.round(z * 1e4) + 32768;
+    const key = (ix * 65536 + iy) * 65536 + iz;
+    let idx = vertexMap.get(key);
+    if (idx === undefined) {
+      idx = uniquePositions.length / 3;
+      vertexMap.set(key, idx);
+      uniquePositions.push(x, y, z);
+      const len = Math.hypot(x, y, z) || 1;
+      uniqueNormals.push(x / len, y / len, z / len);
+    }
+    triIndices[i] = idx;
+  }
+  rawGeo.dispose();
+
+  const edgeSet = new Set<number>();
+  const lineIndices: number[] = [];
+  const addEdge = (a: number, b: number) => {
+    const lo = a < b ? a : b;
+    const hi = a < b ? b : a;
+    const edgeKey = (lo << 16) | hi;
+    if (!edgeSet.has(edgeKey)) {
+      edgeSet.add(edgeKey);
+      lineIndices.push(lo, hi);
+    }
+  };
+
+  for (let i = 0; i < triIndices.length; i += 3) {
+    const a = triIndices[i];
+    const b = triIndices[i + 1];
+    const c = triIndices[i + 2];
+    addEdge(a, b);
+    addEdge(b, c);
+    addEdge(c, a);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(uniquePositions, 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(uniqueNormals, 3));
+  geo.setIndex(lineIndices);
+  return geo;
+}
+
 function canUseWebGL(): boolean {
   if (typeof window === "undefined") return false;
+  // On desktop, avoid creating and discarding a throwaway WebGL context before WebGLRenderer init
+  if (window.innerWidth >= 768) {
+    return Boolean(window.WebGLRenderingContext);
+  }
   try {
     const canvas = document.createElement("canvas");
     return Boolean(
@@ -109,13 +199,14 @@ function subscribeReducedMotion(callback: () => void) {
  */
 export function HeroScene() {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [renderFailed, setRenderFailed] = useState(false);
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     () => false,
   );
   const webglReady = useSyncExternalStore(emptySubscribe, canUseWebGL, () => false);
-  const fallback = !webglReady || reducedMotion;
+  const fallback = !webglReady || reducedMotion || renderFailed;
 
   useEffect(() => {
     if (fallback) return;
@@ -127,21 +218,62 @@ export function HeroScene() {
     const isMobile = width < 768;
 
     const scene = new THREE.Scene();
+    if (!isMobile) {
+      scene.background = new THREE.Color("#F5F3EE");
+    }
     const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 100);
     camera.position.set(0, 0, 6.8);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: false,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.5));
+    let renderer: THREE.WebGLRenderer;
+    try {
+      if (!isMobile) {
+        // Three.js r187 forces alpha:true internally unless an explicit WebGL2 context is passed
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("webgl2", {
+          alpha: false,
+          antialias: false,
+          depth: true,
+          stencil: false,
+          powerPreference: "high-performance",
+        });
+        if (!context) {
+          setRenderFailed(true);
+          return;
+        }
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          context,
+          antialias: false,
+          alpha: false,
+          stencil: false,
+          powerPreference: "high-performance",
+        });
+      } else {
+        renderer = new THREE.WebGLRenderer({
+          antialias: false,
+          alpha: true,
+          powerPreference: "high-performance",
+        });
+      }
+    } catch {
+      setRenderFailed(true);
+      return;
+    }
+
+    const pixelRatio = Math.min(window.devicePixelRatio, 1.25);
+    renderer.setPixelRatio(pixelRatio);
+    if (!isMobile) {
+      renderer.setClearColor("#F5F3EE", 1);
+    }
     renderer.setSize(width, height);
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     // 1. Harmonic crystalline wireframe sculpture with formation intro
-    const coreGeo = new THREE.IcosahedronGeometry(2.05, isMobile ? 9 : 12);
+    // On desktop, deduplicate shared vertices & edges into LineSegments (6x fewer snoise verts, 2x fewer lines)
+    const coreGeo = isMobile
+      ? new THREE.IcosahedronGeometry(2.05, 9)
+      : createDesktopCoreWireframeGeometry(2.05, 12);
     const uniforms = {
       uTime: { value: 0 },
       uMouseX: { value: 0 },
@@ -149,17 +281,19 @@ export function HeroScene() {
       uFormation: { value: 0.15 },
       uPrimary: { value: new THREE.Color("#F07845") },
       uAccent: { value: new THREE.Color("#E85D86") },
-      uAlpha: { value: isMobile ? 0.11 : 0.15 },
+      uAlpha: { value: isMobile ? 0.11 : 0.27 },
     };
 
     const coreMat = new THREE.ShaderMaterial({
       vertexShader: CORE_VERTEX_SHADER,
       fragmentShader: CORE_FRAGMENT_SHADER,
       uniforms,
-      wireframe: true,
+      wireframe: isMobile,
       transparent: true,
     });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    const coreMesh: THREE.Object3D = isMobile
+      ? new THREE.Mesh(coreGeo, coreMat)
+      : new THREE.LineSegments(coreGeo, coreMat);
     scene.add(coreMesh);
 
     // 2. Dual orbital rings (Warm Orange + Charcoal hairline)
@@ -186,9 +320,11 @@ export function HeroScene() {
     scene.add(ring2);
 
     // 3. Device-aware interactive particle formation field
+    // Desktop animates wave/formation/parallax in GPU vertex shader to avoid 780 Math.sin + VBO uploads/frame
     const particleCount = isMobile ? 360 : 780;
     const basePositions = new Float32Array(particleCount * 3);
-    const positions = new Float32Array(particleCount * 3);
+    const positions = isMobile ? new Float32Array(particleCount * 3) : null;
+    const particleIndices = isMobile ? null : new Float32Array(particleCount);
     const colors = new Float32Array(particleCount * 3);
     const orangeCol = new THREE.Color("#F07845");
     const pinkCol = new THREE.Color("#E85D86");
@@ -209,9 +345,14 @@ export function HeroScene() {
       basePositions[i * 3 + 1] = by;
       basePositions[i * 3 + 2] = bz;
 
-      positions[i * 3] = bx * 1.45;
-      positions[i * 3 + 1] = by * 1.45;
-      positions[i * 3 + 2] = bz * 1.45;
+      if (positions) {
+        positions[i * 3] = bx * 1.45;
+        positions[i * 3 + 1] = by * 1.45;
+        positions[i * 3 + 2] = bz * 1.45;
+      }
+      if (particleIndices) {
+        particleIndices[i] = i;
+      }
 
       const mixCol = i % 5 === 0 ? charcoalCol : i % 2 === 0 ? orangeCol : pinkCol;
       colors[i * 3] = mixCol.r;
@@ -220,37 +361,71 @@ export function HeroScene() {
     }
 
     const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    particleGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const particleUniforms = isMobile
+      ? null
+      : {
+          uTime: { value: 0 },
+          uSpread: { value: 0.45 },
+          uMouseX: { value: 0 },
+          uMouseY: { value: 0 },
+          uPointScale: { value: 0.038 * pixelRatio * height * 0.5 },
+          uOpacity: { value: 0.66 },
+        };
 
-    const particleMat = new THREE.PointsMaterial({
-      size: isMobile ? 0.04 : 0.038,
-      vertexColors: true,
-      transparent: true,
-      opacity: isMobile ? 0.54 : 0.66,
-    });
+    let particleMat: THREE.Material;
+    if (isMobile && positions) {
+      particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      particleGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      particleMat = new THREE.PointsMaterial({
+        size: 0.04,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.54,
+      });
+    } else {
+      particleGeo.setAttribute("position", new THREE.BufferAttribute(basePositions, 3));
+      particleGeo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+      particleGeo.setAttribute(
+        "aIndex",
+        new THREE.BufferAttribute(particleIndices as Float32Array, 1),
+      );
+      particleMat = new THREE.ShaderMaterial({
+        vertexShader: PARTICLE_VERTEX_SHADER,
+        fragmentShader: PARTICLE_FRAGMENT_SHADER,
+        uniforms: particleUniforms!,
+        transparent: true,
+        depthWrite: false,
+      });
+    }
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
     let targetMouseX = 0;
     let targetMouseY = 0;
+    let viewWidth = window.innerWidth || width;
+    let viewHeight = window.innerHeight || height;
     let isVisible = true;
     let frameId = 0;
 
     const onPointerMove = (e: PointerEvent) => {
       if (!isVisible || document.hidden) return;
-      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetMouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
+      targetMouseX = (e.clientX / viewWidth - 0.5) * 2;
+      targetMouseY = -(e.clientY / viewHeight - 0.5) * 2;
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     const onResize = () => {
       if (!container) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
+      viewWidth = window.innerWidth || container.clientWidth;
+      viewHeight = window.innerHeight || container.clientHeight;
+      const w = container.clientWidth || viewWidth;
+      const h = container.clientHeight || viewHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (particleUniforms) {
+        particleUniforms.uPointScale.value = 0.038 * pixelRatio * h * 0.5;
+      }
     };
     window.addEventListener("resize", onResize);
 
@@ -271,25 +446,33 @@ export function HeroScene() {
       uniforms.uMouseX.value += (targetMouseX - uniforms.uMouseX.value) * 0.05;
       uniforms.uMouseY.value += (targetMouseY - uniforms.uMouseY.value) * 0.05;
 
-      // Gently converge particles toward harmonic shell + subtle wave breathe
-      const posAttr = particleGeo.getAttribute("position") as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
-      const waveAmp = 0.06;
       const mx = uniforms.uMouseX.value * 0.35;
       const my = uniforms.uMouseY.value * 0.35;
 
-      for (let i = 0; i < particleCount; i++) {
-        const ix = i * 3;
-        const wave = Math.sin(elapsed * 0.9 + i * 0.08) * waveAmp;
-        const tx = basePositions[ix] * (1 + wave) + mx;
-        const ty = basePositions[ix + 1] * (1 + wave) + my;
-        const tz = basePositions[ix + 2] * (1 + wave);
+      if (particleUniforms) {
+        particleUniforms.uTime.value = elapsed;
+        particleUniforms.uSpread.value *= 0.95;
+        particleUniforms.uMouseX.value += (mx - particleUniforms.uMouseX.value) * 0.05;
+        particleUniforms.uMouseY.value += (my - particleUniforms.uMouseY.value) * 0.05;
+      } else {
+        // Mobile: original CPU particle convergence + wave breathe
+        const posAttr = particleGeo.getAttribute("position") as THREE.BufferAttribute;
+        const arr = posAttr.array as Float32Array;
+        const waveAmp = 0.06;
 
-        arr[ix] += (tx - arr[ix]) * 0.05;
-        arr[ix + 1] += (ty - arr[ix + 1]) * 0.05;
-        arr[ix + 2] += (tz - arr[ix + 2]) * 0.05;
+        for (let i = 0; i < particleCount; i++) {
+          const ix = i * 3;
+          const wave = Math.sin(elapsed * 0.9 + i * 0.08) * waveAmp;
+          const tx = basePositions[ix] * (1 + wave) + mx;
+          const ty = basePositions[ix + 1] * (1 + wave) + my;
+          const tz = basePositions[ix + 2] * (1 + wave);
+
+          arr[ix] += (tx - arr[ix]) * 0.05;
+          arr[ix + 1] += (ty - arr[ix + 1]) * 0.05;
+          arr[ix + 2] += (tz - arr[ix + 2]) * 0.05;
+        }
+        posAttr.needsUpdate = true;
       }
-      posAttr.needsUpdate = true;
 
       coreMesh.rotation.y = elapsed * 0.14 + uniforms.uMouseX.value * 0.3;
       coreMesh.rotation.x = elapsed * 0.08 + uniforms.uMouseY.value * 0.22;
@@ -367,7 +550,7 @@ export function HeroScene() {
       ref={containerRef}
       data-hero-particle-scene
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute inset-0 h-full w-full md:[contain:strict]"
     />
   );
 }
