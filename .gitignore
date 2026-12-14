@@ -61,4 +61,3 @@ VERSION
 model_capabilities.yaml
 prisma7.config.ts
 neon.ts
-skills-lock.json
