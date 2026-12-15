@@ -1,107 +1,155 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { MapPin } from "lucide-react";
-import { CGPA, personalInfo, statsList } from "@/lib/data";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Cpu, GraduationCap, Layers } from "lucide-react";
+import { CGPA, personalInfo } from "@/lib/data";
 
-const techChips = ["Java", "Python", "C", "C++", "HTML", "CSS", "JavaScript", "MySQL", "AI tools"];
+gsap.registerPlugin(ScrollTrigger);
 
-function Sparkle({ className }: { className: string }) {
-  return (
-    <svg
-      data-float
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={`absolute ${className}`}
-      fill="currentColor"
-    >
-      <path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z" />
-    </svg>
-  );
-}
+const MANIFESTO_TEXT =
+  "I design and build dependable software where clean Java object-oriented foundations, MySQL data modeling, responsive web interfaces, and practical IoT systems come together.";
+
+const strengths = [
+  "Java & OOP",
+  "MySQL & JDBC",
+  "Python",
+  "C & C++",
+  "HTML5 / CSS3",
+  "JavaScript",
+  "Arduino IoT",
+  "Prompt Engineering",
+];
 
 export default function About() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const words = MANIFESTO_TEXT.split(" ");
+
+  useEffect(() => {
+    const mm = gsap.matchMedia(sectionRef);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        ".about-scrub-word",
+        { opacity: 0.5 },
+        {
+          opacity: 1,
+          stagger: 0.04,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".about-manifesto",
+            start: "top 90%",
+            end: "bottom 62%",
+            scrub: 0.4,
+          },
+        },
+      );
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
-    <section id="about" className="grain relative scroll-mt-24 overflow-x-clip bg-ink pb-24 pt-14 sm:pt-20">
-      <div className="container-x relative z-10">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-          {/* Framed portrait */}
-          <div data-reveal className="mx-auto w-full max-w-[380px] lg:mx-0">
-            <div data-parallax data-depth="1" className="relative">
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 translate-x-4 translate-y-4 rotate-[5deg] rounded-[2rem] border border-red/60"
-              />
-              <div className="relative rotate-[-3deg] overflow-hidden rounded-[2rem] border border-line bg-panel p-2 shadow-card">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]">
-                  <Image
-                    src="/images/profile.jpg"
-                    alt="Portrait of Karthikeyan S in a dark suit outside a glass office building"
-                    fill
-                    sizes="(min-width: 1024px) 380px, 80vw"
-                    className="object-cover object-[50%_18%]"
-                  />
-                </div>
-              </div>
-              <Sparkle className="-left-5 -top-5 h-8 w-8 text-red" />
-              <Sparkle className="-right-4 top-1/3 h-5 w-5 text-fg" />
-              <Sparkle className="-bottom-4 left-10 h-6 w-6 text-red" />
-            </div>
-          </div>
-
-          {/* Introduction */}
-          <div>
-            <p data-reveal className="pill label border-line text-muted">
-              <span className="h-2 w-2 rounded-full bg-red" aria-hidden="true" />
-              About me
-            </p>
-            <h2
-              data-reveal
-              className="mt-5 text-[clamp(4.25rem,13vw,9.5rem)] font-bold leading-[0.88] tracking-[-0.045em]"
-            >
-              Hello<span className="text-red">!</span>
-            </h2>
-            <p data-reveal className="mt-5 font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-              I&apos;m Karthikeyan S.
-              <span className="mt-1 block text-lg font-medium text-muted sm:text-xl">{personalInfo.role}</span>
-            </p>
-            <p data-reveal className="mt-6 max-w-[58ch] text-base leading-relaxed text-muted sm:text-lg">
-              {personalInfo.bio}
-            </p>
-            <p data-reveal className="mt-4 max-w-[58ch] text-base leading-relaxed text-fg/90">
-              B.E. Computer Science and Engineering at M.P. Nachimuthu M. Jaganathan Engineering College, expected
-              graduation 2027, CGPA {CGPA}/10.
-            </p>
-            <p data-reveal className="mt-3 flex items-center gap-2 text-sm text-muted">
-              <MapPin className="h-4 w-4 text-red" aria-hidden="true" />
-              {personalInfo.location}
-            </p>
-
-            <ul data-reveal className="mt-7 flex flex-wrap gap-2" aria-label="Technologies I work with">
-              {techChips.map((t) => (
-                <li key={t} className="chip">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
+    <section
+      ref={sectionRef}
+      id="about"
+      className="relative scroll-mt-24 border-t border-[#252525]/10 bg-[#F5F3EE] py-24 text-[#252525] sm:py-32"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mb-10 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-[#F07845]">
+          <span>01 // SPATIAL IDENTITY</span>
+          <span className="h-px flex-1 bg-[#252525]/12" />
         </div>
 
-        {/* Stats */}
-        <dl className="mt-20 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {statsList.map((s) => (
+        {/* 4-Tile Asymmetric Spatial Bento matching screenshot layout */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {/* Tile 1: Manifesto */}
+          <div className="rounded-3xl border border-[#252525]/10 bg-[#FFFFFF] p-7 shadow-editorial sm:p-10 lg:col-span-8">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#F07845]">
+              Engineering Philosophy
+            </p>
+            <p className="about-manifesto mt-4 font-heading text-[clamp(1.6rem,3.2vw,2.55rem)] font-semibold leading-[1.2] tracking-tight text-[#252525]">
+              {words.map((word, idx) => (
+                <span key={`${word}-${idx}`} className="about-scrub-word mr-[0.28em] inline-block">
+                  {word}
+                </span>
+              ))}
+            </p>
+          </div>
+
+          {/* Tile 2: Tall Framed Portrait */}
+          <div className="flex flex-col rounded-3xl border border-[#252525]/12 bg-[#FFFFFF] p-3 shadow-editorial lg:col-span-4 lg:row-span-2">
             <div
-              key={s.id}
-              data-reveal
-              className="rounded-3xl border border-line bg-panel p-5 shadow-card sm:p-6"
+              data-image-reveal
+              className="relative aspect-[4/5] w-full flex-1 overflow-hidden rounded-2xl bg-[#252525] lg:aspect-auto lg:min-h-[420px]"
             >
-              <dt className="label text-muted">{s.label}</dt>
-              <dd className="mt-4 font-heading text-5xl font-bold tracking-tight tabular-nums sm:text-6xl">
-                {s.value}
-                {s.unit && <span className="ml-1 text-xl font-semibold text-red sm:text-2xl">{s.unit}</span>}
-                <span className="mt-2 block font-sans text-sm font-normal tracking-normal text-muted">{s.note}</span>
-              </dd>
+              <Image
+                src="/images/profile.jpg"
+                alt="Portrait of Karthikeyan S."
+                fill
+                loading="lazy"
+                sizes="(max-width: 1024px) 100vw, 33vw"
+                className="object-cover object-[50%_18%] transition-transform duration-500 hover:scale-[1.03]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#252525]/80 via-transparent to-transparent"
+              />
+              <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-xl border border-white/15 bg-[#252525]/[0.92] px-3.5 py-2">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#F5F3EE]">
+                  {personalInfo.name}
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-[#F07845]">
+                  {CGPA} / 10
+                </span>
+              </div>
             </div>
-          ))}
-        </dl>
+          </div>
+
+          {/* Tile 3: Academic Telemetry */}
+          <div className="rounded-3xl border border-[#252525]/10 bg-[#FFFFFF] p-6 shadow-editorial sm:p-7 lg:col-span-4">
+            <div className="flex items-center gap-2.5 text-[#F07845]">
+              <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em]">
+                Academic Telemetry
+              </span>
+            </div>
+            <h3 className="mt-4 font-heading text-lg font-bold text-[#252525]">
+              B.E. Computer Science &amp; Engineering
+            </h3>
+            <p className="mt-2 text-sm text-[#4D4C46]">
+              M.P. Nachimuthu M. Jaganathan Engineering College · {personalInfo.location}
+            </p>
+            <div className="mt-4 flex items-center justify-between border-t border-[#252525]/10 pt-3 font-mono text-xs text-[#77766F]">
+              <span>2023 – 2027</span>
+              <span className="font-semibold text-[#F07845]">CGPA {CGPA}/10</span>
+            </div>
+          </div>
+
+          {/* Tile 4: Core Strengths */}
+          <div className="rounded-3xl border border-[#252525]/10 bg-[#FFFFFF] p-6 shadow-editorial sm:p-7 lg:col-span-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5 text-[#F07845]">
+                <Cpu className="h-5 w-5" aria-hidden="true" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em]">
+                  Core Strengths
+                </span>
+              </div>
+              <Layers className="h-4 w-4 text-[#77766F]" aria-hidden="true" />
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {strengths.map((strength) => (
+                <span
+                  key={strength}
+                  className="rounded-full border border-[#252525]/12 bg-[#F5F3EE] px-3 py-1 font-mono text-[11px] text-[#252525] transition-colors hover:border-[#F07845] hover:text-[#F07845]"
+                >
+                  {strength}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

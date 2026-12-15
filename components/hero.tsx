@@ -1,106 +1,155 @@
-import Image from "next/image";
-import { ArrowDown, Download } from "lucide-react";
-import { personalInfo } from "@/lib/data";
+import { Fragment } from "react";
+import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Sparkles } from "lucide-react";
+import { CGPA, personalInfo } from "@/lib/data";
+import HeroSceneLoader from "@/components/hero-scene-loader";
 
-const previews = [
-  {
-    src: "/images/gamevault.jpg",
-    alt: "GameVault website preview",
-    title: "GameVault",
-    meta: "HTML, CSS, JavaScript",
-    position: "left-0 top-0 w-[74%] rotate-[-5deg]",
-  },
-  {
-    src: "/images/irrigation.jpg",
-    alt: "Smart Irrigation System project photo",
-    title: "Smart Irrigation System",
-    meta: "Arduino, IoT sensors",
-    position: "bottom-0 right-0 w-[68%] rotate-[4deg]",
-  },
-];
-
-/**
- * Red intro band. Real project covers sit in a tilted stack on the right;
- * everything is plain HTML so the hero stays readable without JS or WebGL.
- * Entrance and pointer parallax are driven by <SiteMotion /> via data attributes.
- */
 export default function Hero() {
+  const nameWords = `${personalInfo.name.toUpperCase()}.`.split(" ");
+  const roleWords = personalInfo.role.split(" ");
+
   return (
     <section
       id="home"
       aria-labelledby="hero-title"
-      className="grain relative flex min-h-[100dvh] items-center overflow-x-clip bg-red-deep pb-20 pt-24 text-white"
+      className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#F5F3EE] pt-28 pb-10 text-[#252525] sm:pt-32"
     >
+      {/* Subtle warm editorial atmospheric radials */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_45%_at_78%_30%,rgba(255,255,255,0.16),transparent_70%)]"
+        className="pointer-events-none absolute top-[-12%] left-[-8%] h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(240,120,69,0.12)_0%,transparent_70%)] md:z-[1]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[-8%] bottom-[5%] h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(232,93,134,0.1)_0%,transparent_70%)] md:z-[1]"
       />
 
-      <div className="container-x relative z-10">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
-          <div>
-            <p data-hero className="label text-white">
-              Hello, I&apos;m
-            </p>
-            <h1
-              id="hero-title"
-              data-hero
-              className="mt-4 text-[clamp(3rem,8vw,6.75rem)] font-bold leading-[0.9] tracking-[-0.045em]"
-            >
-              Karthikeyan S<span className="text-ink">.</span>
-            </h1>
-            <p data-hero className="mt-6 font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-              {personalInfo.role}
-            </p>
-            <p data-hero className="mt-4 max-w-[46ch] text-lg leading-relaxed text-white">
-              I build Java and MySQL applications and responsive web interfaces. Final-year CSE student, open to
-              internships and entry-level roles.
-            </p>
-            <div data-hero className="mt-9 flex flex-wrap gap-3">
-              <a href="#projects" className="btn bg-white text-ink-text hover:bg-ink hover:text-white">
-                Explore Projects
-              </a>
-              <a
-                href={personalInfo.resumeUrl}
-                download
-                className="btn border border-white/80 text-white hover:bg-white hover:text-ink-text"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Download Résumé
-              </a>
-            </div>
-          </div>
+      {/* Centered 3D WebGL Particle Constellation & Wireframe Core behind Hero text */}
+      <HeroSceneLoader />
 
-          {/* Tilted project covers: decorative preview, real content lives in #projects */}
-          <div data-hero className="hidden lg:block">
-            <div data-parallax data-depth="1.4" className="relative mx-auto h-[580px] w-full max-w-[460px]">
-              {previews.map((p) => (
-                <a
-                  key={p.title}
-                  href="#projects"
-                  className={`absolute block overflow-hidden rounded-[1.75rem] border border-black/30 bg-ink p-2 shadow-card transition-transform duration-300 hover:-translate-y-1 ${p.position}`}
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-[1.25rem]">
-                    <Image src={p.src} alt={p.alt} fill sizes="340px" className="object-cover" />
-                  </div>
-                  <div className="px-3 pb-2 pt-3">
-                    <p className="font-heading text-base font-semibold text-white">{p.title}</p>
-                    <p className="text-sm text-muted">{p.meta}</p>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
+      {/* Centered Monumental Typographic Monolith (Screenshot Layout) */}
+      <div className="relative z-10 mx-auto my-auto flex w-full max-w-5xl flex-col items-center px-4 text-center sm:px-6">
+        <div
+          data-hero-badge
+          className="inline-flex items-center gap-2 rounded-full border border-[#252525]/15 bg-[#FFFFFF]/[0.94] px-4 py-1.5 shadow-editorial"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-[#F07845]" aria-hidden="true" />
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#77766F]">
+            Available for Opportunities · Salem, India
+          </span>
+        </div>
+
+        <h1
+          id="hero-title"
+          aria-label={`${personalInfo.name.toUpperCase()}. ${personalInfo.role}`}
+          className="mt-7 font-heading text-[clamp(2.85rem,8vw,6.25rem)] font-bold leading-[0.92] tracking-[-0.045em] text-[#252525]"
+        >
+          <span className="block">
+            {nameWords.map((word, idx) => (
+              <Fragment key={`name-${idx}`}>
+                <span className="inline-block overflow-hidden align-bottom py-[0.04em]">
+                  <span data-hero-word className="inline-block">
+                    {word}
+                  </span>
+                </span>
+                {idx < nameWords.length - 1 ? " " : null}
+              </Fragment>
+            ))}
+          </span>{" "}
+          <span className="mt-2 block text-[clamp(1.8rem,4.4vw,3.35rem)] font-semibold italic tracking-tight">
+            {roleWords.map((word, idx) => (
+              <Fragment key={`role-${idx}`}>
+                <span className="inline-block overflow-hidden align-bottom py-[0.06em] px-[0.04em] -mx-[0.04em]">
+                  <span data-hero-word className="askane-accent-text inline-block pr-[0.04em]">
+                    {word}
+                  </span>
+                </span>
+                {idx < roleWords.length - 1 ? " " : null}
+              </Fragment>
+            ))}
+          </span>
+        </h1>
+
+        <p
+          data-hero-desc
+          className="mt-6 max-w-2xl rounded-2xl border border-[#252525]/12 bg-[#FFFFFF]/[0.94] px-5 py-3.5 font-sans text-sm leading-relaxed text-[#4D4C46] shadow-editorial sm:text-base"
+        >
+          {personalInfo.bio} Engineering responsive web applications, Java and MySQL backend systems,
+          and IoT prototypes with practical precision.
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <a data-hero-cta href="#projects" className="btn-orange group inline-flex items-center gap-2 px-7 md:will-change-transform">
+            <span>Explore Projects</span>
+            <ArrowDownRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+              aria-hidden="true"
+            />
+          </a>
+
+          <a data-hero-cta href="#contact" className="btn-surface group inline-flex items-center gap-2 px-7 md:will-change-transform">
+            <span>Initiate Contact</span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </a>
         </div>
       </div>
 
-      <a
-        href="#about"
-        aria-label="Scroll to the About section"
-        className="absolute bottom-8 left-1/2 hidden h-11 w-11 -translate-x-1/2 place-items-center rounded-full border border-white/60 text-white transition-colors hover:bg-white hover:text-ink-text sm:grid"
-      >
-        <ArrowDown className="h-5 w-5" aria-hidden="true" />
-      </a>
+      {/* Bottom Telemetry Dock (Screenshot Layout) */}
+      <div data-hero-dock className="relative z-10 mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#252525]/12 bg-[#FFFFFF]/[0.94] px-5 py-3.5 shadow-editorial">
+          <div className="flex flex-wrap items-center gap-5 font-mono text-[11px] uppercase tracking-wider text-[#77766F]">
+            <span>
+              CLASS OF <strong className="text-[#252525]">2027</strong>
+            </span>
+            <span className="hidden text-[#252525]/25 sm:inline">/</span>
+            <span>
+              CGPA <strong className="text-[#F07845]">{CGPA}/10</strong>
+            </span>
+            <span className="hidden text-[#252525]/25 md:inline">/</span>
+            <span className="hidden md:inline">
+              INTERNSHIP <strong className="text-[#252525]">ZEN 1 TECH PARK</strong>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-5">
+            <a
+              href={personalInfo.resumeUrl}
+              download
+              className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#77766F] transition-colors hover:text-[#F07845]"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Résumé</span>
+            </a>
+            <a
+              href={personalInfo.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#77766F] transition-colors hover:text-[#F07845]"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">GitHub</span>
+            </a>
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#77766F] transition-colors hover:text-[#F07845]"
+            >
+              <Linkedin className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">LinkedIn</span>
+            </a>
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#77766F] transition-colors hover:text-[#F07845]"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden lg:inline">{personalInfo.email}</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

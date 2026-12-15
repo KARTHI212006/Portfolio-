@@ -2,37 +2,30 @@ import Navbar from "@/components/navbar";
 import Hero from "@/components/hero";
 import About from "@/components/about";
 import Skills from "@/components/skills";
-import Experience from "@/components/experience";
 import Projects from "@/components/projects";
+import Experience from "@/components/experience";
+import Certificates from "@/components/certificates";
 import Contact from "@/components/contact";
 import Footer from "@/components/footer";
-import Curve from "@/components/curve";
 import SiteMotion from "@/components/site-motion";
-import CinematicIntro from "@/components/cinematic-intro";
 
 export default function Home() {
   return (
     <>
-      <CinematicIntro />
       <a
         href="#main"
-        className="sr-only z-[80] rounded-full bg-fg px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[80] rounded-full bg-[#252525] px-4 py-2 text-xs font-semibold text-[#F5F3EE] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
       <Navbar />
-      <main id="main">
+      <main id="main" className="relative z-10">
         <Hero />
-        {/* red -> dark */}
-        <Curve topClass="text-red-deep" bottomClass="bg-ink" />
         <About />
         <Skills />
-        {/* dark -> light */}
-        <Curve topClass="text-ink" bottomClass="bg-paper" />
-        <Experience />
-        {/* light -> dark */}
-        <Curve topClass="text-paper" bottomClass="bg-ink" />
         <Projects />
+        <Experience />
+        <Certificates />
         <Contact />
       </main>
       <Footer />

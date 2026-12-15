@@ -2,17 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --warm-white: #F5F3EE;
+  --charcoal: #252525;
+  --charcoal-surface: #2F2F2E;
+  --charcoal-elevated: #383836;
+  --warm-orange: #F07845;
+  --soft-pink: #E85D86;
+  --clean-white: #FFFFFF;
+  --muted-grey: #77766F;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  html.lenis {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: clip;
   }
 
   body {
-    @apply bg-ink font-sans text-fg antialiased;
+    background-color: var(--warm-white);
+    color: var(--charcoal);
+    @apply font-sans antialiased;
     overflow-x: clip;
-    text-rendering: optimizeLegibility;
   }
 
   h1,
@@ -27,19 +57,14 @@
   }
 
   ::selection {
-    background: #ff321f;
-    color: #ffffff;
+    background: var(--warm-orange);
+    color: var(--charcoal);
   }
 
   :focus-visible {
-    outline: 2px solid #ff321f;
+    outline: 2px solid var(--warm-orange);
     outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  /* Focus ring that stays visible on light sections */
-  .on-light :focus-visible {
-    outline-color: #111111;
+    border-radius: 6px;
   }
 }
 
@@ -48,63 +73,162 @@
     @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
   }
 
-  /* Compact uppercase label */
-  .label {
-    @apply font-sans text-[12px] font-semibold uppercase tracking-label;
+  .display {
+    font-family: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", Inter, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 0.96;
   }
 
-  .pill {
-    @apply inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5;
+  /* Selective warm orange -> soft pink gradient accent */
+  .askane-accent-text {
+    background-image: linear-gradient(135deg, #F07845 0%, #E85D86 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .askane-accent-line {
+    background-image: linear-gradient(90deg, #F07845 0%, #E85D86 100%);
+  }
+
+  .label {
+    @apply font-mono text-[11px] font-medium uppercase tracking-editorial;
   }
 
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors duration-200;
+    @apply inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-wider transition-[transform,background-color,border-color,color] duration-200;
   }
 
-  .btn-red {
-    @apply btn bg-red-deep text-white hover:bg-red;
+  /* High-contrast Warm Orange CTA (#252525 on #F07845 meets WCAG AA 5.2:1) */
+  .btn-orange {
+    @apply btn bg-[#F07845] text-[#252525] shadow-editorial hover:-translate-y-0.5 hover:bg-[#e56835] active:translate-y-0;
   }
 
-  .btn-outline {
-    @apply btn border border-line text-fg hover:border-fg/60;
+  .btn-charcoal {
+    @apply btn bg-[#252525] text-[#F5F3EE] shadow-editorial hover:-translate-y-0.5 hover:bg-[#353534] active:translate-y-0;
   }
 
-  .chip {
-    @apply inline-flex items-center rounded-full border border-line bg-panel px-3.5 py-1.5 text-sm text-fg/90;
+  .btn-surface {
+    @apply btn border border-[#252525]/15 bg-[#FFFFFF] text-[#252525] shadow-editorial hover:-translate-y-0.5 hover:border-[#F07845] active:translate-y-0;
   }
 
-  .grain {
-    position: relative;
+  .btn-dark-outline {
+    @apply btn border border-white/20 bg-white/[0.04] text-[#F5F3EE] hover:border-[#F07845] hover:bg-white/[0.08];
   }
-  .grain::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.07;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    mix-blend-mode: screen;
+
+  .card-editorial {
+    @apply rounded-2xl border border-[#252525]/10 bg-[#FFFFFF] shadow-editorial transition-[border-color,box-shadow] duration-300;
+  }
+
+  .card-dark-editorial {
+    @apply rounded-2xl border border-white/10 bg-[#2F2F2E] shadow-dark-card transition-[border-color,box-shadow] duration-300;
   }
 }
 
-/* ---------- Motion ---------- */
-/* Elements start hidden only when JS is running AND motion is allowed.
-   GSAP reveals them; the failsafe keeps content visible if scripts fail. */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal],
-  .js [data-hero] {
+/* Modal & lens motion utilities */
+@keyframes modalBackdropIn {
+  from {
     opacity: 0;
-    transform: translateY(24px);
-    animation: reveal-failsafe 0.01s 3.5s forwards;
   }
-}
-
-@keyframes reveal-failsafe {
   to {
     opacity: 1;
   }
 }
 
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes modalPanelInCentered {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 14px), 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-modal-panel {
+  animation: modalPanelIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-modal-panel-centered {
+  animation: modalPanelInCentered 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Optical liquid-glass lens reflections */
+.liquid-lens-rim {
+  box-shadow:
+    inset 0 0 18px rgba(255, 255, 255, 0.38),
+    inset 1px 1px 10px rgba(240, 120, 69, 0.22),
+    0 10px 24px -8px rgba(37, 37, 37, 0.32);
+}
+
+/* 3D FlipCard utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Dual-track marquee keyframes */
+@keyframes marqueeLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-marquee-left {
+  animation: marqueeLeft 30s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marqueeRight 34s linear infinite;
+}
+
+.animate-marquee-left:hover,
+.animate-marquee-right:hover {
+  animation-play-state: paused;
+}
+
+/* Smooth progression without hiding content at opacity 0 if scroll trigger settles late */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

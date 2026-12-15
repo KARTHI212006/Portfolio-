@@ -1,10 +1,12 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Design tokens.
- * Dark sections: ink / panel / line / fg / muted
- * Light sections: paper / ink-text / ink-soft
- * Accent: red (fills + text on dark), red-deep (filled buttons, AA with white), red-ink (text on light)
+ * Askane-Inspired Editorial Design Tokens
+ * - Warm White (#F5F3EE) primary light ground
+ * - Clean White (#FFFFFF) crisp card surfaces
+ * - Charcoal (#252525) typography and selected dark showcase sections
+ * - Warm Orange (#F07845) & Soft Pink (#E85D86) selective interactive accents
+ * - Muted Grey (#77766F) secondary metadata
  */
 const config: Config = {
   content: [
@@ -15,29 +17,34 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#0B0B0E",
-        panel: "#131318",
-        line: "#2A2A31",
-        fg: "#F5F5F5",
-        muted: "#A7A7AD",
-        paper: "#F8F8F8",
-        "ink-text": "#111111",
-        "ink-soft": "#5C5C63",
-        "paper-line": "#E3E3E6",
-        red: "#FF321F",
-        "red-deep": "#E3280C",
-        "red-ink": "#CC2410",
+        "warm-white": "#F5F3EE",
+        charcoal: "#252525",
+        "charcoal-surface": "#2F2F2E",
+        "charcoal-elevated": "#383836",
+        "warm-orange": "#F07845",
+        "soft-pink": "#E85D86",
+        "clean-white": "#FFFFFF",
+        "muted-grey": "#77766F",
+        /* Semantic compatibility aliases */
+        ink: "#F5F3EE",
+        panel: "#FFFFFF",
+        line: "rgba(37, 37, 37, 0.12)",
+        fg: "#252525",
+        muted: "#77766F",
       },
       fontFamily: {
         sans: ['"Inter Variable"', "Inter", "system-ui", "sans-serif"],
-        heading: ['"Space Grotesk Variable"', '"Space Grotesk"', "system-ui", "sans-serif"],
+        heading: ['"Space Grotesk Variable"', '"Space Grotesk"', '"Inter Variable"', "Inter", "sans-serif"],
+        mono: ['"JetBrains Mono"', '"SF Mono"', "Menlo", "monospace"],
       },
       letterSpacing: {
         label: "0.14em",
+        editorial: "0.22em",
       },
       boxShadow: {
-        card: "0 1px 0 rgba(255,255,255,0.04) inset, 0 24px 48px -24px rgba(0,0,0,0.7)",
-        soft: "0 20px 40px -24px rgba(17,17,17,0.35)",
+        editorial: "0 12px 32px -12px rgba(37, 37, 37, 0.09)",
+        "editorial-hover": "0 20px 44px -14px rgba(37, 37, 37, 0.14)",
+        "dark-card": "0 18px 42px -16px rgba(0, 0, 0, 0.42)",
       },
     },
   },

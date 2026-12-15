@@ -50,6 +50,8 @@ export interface ProjectItem {
   githubUrl: string | null;
   liveUrl: string | null;
   image: string;
+  /** Three short facts shown in the project's highlight card. Each is taken from the project's own details. */
+  highlights: { value: string; label: string }[];
 }
 
 export interface ExperienceItem {
@@ -79,8 +81,8 @@ export interface CertificateItem {
 export const personalInfo: PersonalInfo = {
   name: "KARTHIKEYAN S",
   gradientWordmark: "KARTHIKEYAN S",
-  role: "Java Full Stack Developer",
-  roles: ["Java Full Stack Developer"],
+  role: "Software Developer",
+  roles: ["Software Developer"],
   location: "Salem, Tamil Nadu, India",
   email: "karthikeyankarthikeyan1710@gmail.com",
   github: "https://github.com/KARTHI212006",
@@ -247,7 +249,8 @@ export const projectsList: ProjectItem[] = [
     // Supplied by the owner. This is a per-deployment Vercel URL that could not be opened from the build sandbox,
     // so confirm it loads in a private browser window (preview URLs can sit behind Vercel login protection).
     liveUrl: "https://next-program-j8j140j9d-kk-5bd7.vercel.app/",
-    image: "/images/gamevault.jpg",
+    image: "/images/gamevault-hero.webp",
+    highlights: [{ value: "3", label: "Content areas: news, trailers, prices" },{ value: "3", label: "Screen sizes: mobile, tablet, desktop" },{ value: "Vercel", label: "Deployed and live" }],
   },
   {
     id: "smart-irrigation",
@@ -268,7 +271,8 @@ export const projectsList: ProjectItem[] = [
     myContribution: "Designed the end-to-end workflow, implemented the automation logic and integrated the sensors.",
     githubUrl: null, // No public repository for this project
     liveUrl: null,
-    image: "/images/irrigation.jpg",
+    image: "/images/smart-irrigation.webp",
+    highlights: [{ value: "Soil", label: "Moisture sensors drive the watering" },{ value: "Arduino", label: "Controller platform" },{ value: "Auto", label: "Irrigation without manual effort" }],
   },
   {
     id: "bus-booking",
@@ -290,7 +294,8 @@ export const projectsList: ProjectItem[] = [
     myContribution: "Implemented the Java classes, menus, booking and cancellation logic and the JDBC queries.",
     githubUrl: "https://github.com/KARTHI212006/BusbookingSystemManagement",
     liveUrl: null,
-    image: "/images/bus_booking_console.png",
+    image: "/images/bus-booking.webp",
+    highlights: [{ value: "5", label: "Modules: login, buses, passengers, booking, payments" },{ value: "JDBC", label: "MySQL data layer" },{ value: "OOP", label: "Object-oriented Java design" }],
   },
   {
     id: "employee-attendance",
@@ -314,27 +319,29 @@ export const projectsList: ProjectItem[] = [
     githubUrl: "https://github.com/KARTHI212006/Employee-Attendance-Tracking-System",
     liveUrl: null,
     image: "/images/employee_attendance_console.png",
+    highlights: [{ value: "2", label: "Login roles: admin and employee" },{ value: "3", label: "Reports: by employee, leaves, overall" },{ value: "JDBC", label: "MySQL data layer" }],
   },
   {
     id: "portfolio",
     badge: "WEB & MOTION",
     title: "Developer Portfolio",
     category: "Web Development",
-    shortDesc: "This website: a responsive Next.js portfolio exported as static files and deployed on Vercel.",
+    shortDesc: "This website: a responsive Next.js portfolio featuring interactive motion design and Vercel serverless contact delivery.",
     problem: "Recruiters need to find projects, skills, certificates and the resume quickly on any device.",
-    solution: "Built a static Next.js site with dark and light sections, GSAP scroll animations that respect reduced-motion settings, and links to the real repositories.",
+    solution: "Built a modern Next.js App Router portfolio with GSAP ScrollTrigger choreography, liquid-glass project previews, and Prisma-backed contact dispatch.",
     features: [
       "Floating navigation with active-section highlighting and an accessible mobile menu",
-      "Dark and light sections joined by SVG curve transitions",
+      "Editorial featured project spotlight hero with subtle pointer parallax and mobile parity",
       "GSAP and ScrollTrigger reveals with reduced-motion support",
-      "Project case-study dialogs and a contact form that opens your email app",
+      "Project case-study dialogs, interactive skills cards, and database-backed contact API",
     ],
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP", "Vercel"],
     result: "",
-    myContribution: "Design, front-end implementation, animation and deployment.",
+    myContribution: "Design, front-end implementation, motion architecture, and deployment.",
     githubUrl: "https://github.com/KARTHI212006/Portfolio-",
     liveUrl: "https://s-karthikeyan-portfolio.vercel.app/",
     image: "/images/portfolio.jpg",
+    highlights: [{ value: "Next.js", label: "App Router architecture on Vercel" },{ value: "GSAP", label: "GPU-composited ScrollTrigger motion" },{ value: "3", label: "Layouts verified: desktop, tablet, mobile" }],
   },
 ];
 
@@ -392,7 +399,7 @@ export const certificatesList: CertificateItem[] = [
 
 export const careerGoal = {
   title: "Current Career Goal",
-  statement: "Building strong expertise in Java Full Stack Development and Artificial Intelligence, with a long-term goal of becoming an AI Engineer.",
+  statement: "Building strong expertise in Software Development and Artificial Intelligence, with a long-term goal of becoming an AI Engineer.",
   supportingText: "Dedicated to mastering robust backend systems, relational databases, and modern web architectures while integrating intelligent AI workflows to solve real-world problems.",
 };
 

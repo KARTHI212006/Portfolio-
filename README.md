@@ -1,89 +1,53 @@
-# Karthikeyan S — Developer Portfolio
+# Karthikeyan S. — Software Developer Portfolio
 
-<p align="center">
-  <strong>Java Full Stack Developer · B.E. Computer Science & Engineering</strong><br />
-  Building practical software projects and growing one commit at a time.
-</p>
+Personal Software Developer portfolio of **Karthikeyan S.** (`B.E. Computer Science & Engineering`, Class of 2027, CGPA `8.94/10`), built with Next.js 15 App Router, TypeScript, Tailwind CSS, GSAP, and Prisma/PostgreSQL.
 
-<p align="center">
-  <a href="https://s-karthikeyan-portfolio.vercel.app/">Live Portfolio</a> ·
-  <a href="https://www.linkedin.com/in/karthikeyan-s-467313382/">LinkedIn</a> ·
-  <a href="https://github.com/KARTHI212006">GitHub Profile</a>
-</p>
+- **Production URL:** https://s-karthikeyan-portfolio.vercel.app/
+- **Repository:** https://github.com/KARTHI212006/Portfolio-
 
 ---
 
-## Overview
+## Visual Direction & Key Features
 
-This repository contains the source code for my personal developer portfolio. It presents my background, technical interests, projects, education, and certificates in one place.
+- **Askane-Inspired Warm Editorial Palette:** Warm White (`#F5F3EE`) & Clean White (`#FFFFFF`) surfaces paired with Charcoal (`#252525`) typography and high-contrast showcase sections (`Selected Works`, `Contact`, `Footer`), accented selectively with Warm Orange (`#F07845`) and Soft Pink (`#E85D86`).
+- **Editorial Featured Spotlight Hero + 3D Particle Scene:** Clean light-ground introduction with the restored Three.js wireframe & particle constellation behind the hero typography, paired with the featured project spotlight card, GSAP `ScrollTrigger` reveals, and `prefers-reduced-motion` fallbacks.
+- **Interactive Showcase & Credentials:** Filterable project case studies (`Radix Dialog`) with liquid-glass hover preview lens, selectable capability cards, verified certificate modals, and an API-backed contact form (`POST /api/contact`).
 
-**Live website:** https://s-karthikeyan-portfolio.vercel.app/
+---
 
-## Technology Stack
-
-| Area | Technologies |
-| --- | --- |
-| Framework | Next.js 15, React 19 |
-| Language | TypeScript |
-| Styling | Tailwind CSS 3 |
-| Animation | GSAP, ScrollTrigger |
-| UI | Radix Dialog |
-| Fonts | Inter, Space Grotesk |
-| Deployment | Vercel |
-
-## Run Locally
-
-### Prerequisites
-
-- Node.js and npm
-- Git
-
-### Installation
+## Local Development
 
 ```bash
-git clone https://github.com/KARTHI212006/Portfolio-.git
-cd Portfolio-
 npm install
+npx prisma generate
 npm run dev
 ```
 
-Open http://localhost:3000 in your browser.
+### Available Scripts
 
-### Production Build
-
-```bash
-npm run build
-npm run serve
-```
-
-The project is configured for static export. The production output is generated in the `out/` directory.
-
-## Project Content
-
-Most portfolio content is maintained in `lib/data.ts`, including profile details, skills, projects, certificates, and education.
-
-Other useful locations:
-
-- `public/resume/KARTHIKEYAN_S_RESUME.pdf` — résumé download asset.
-- `public/og.png` — social sharing preview.
-- `public/images/` — portfolio and project imagery.
-
-## Accessibility & Motion
-
-- Includes a skip link and visible keyboard focus styles.
-- Navigation and dialogs are designed for keyboard interaction.
-- Motion respects the visitor's reduced-motion preference.
-- Animation effects are implemented with GSAP and cleaned up when components unmount.
-
-## Author
-
-**Karthikeyan S**  
-B.E. Computer Science & Engineering · Expected 2027
-
-- Portfolio: https://s-karthikeyan-portfolio.vercel.app/
-- LinkedIn: https://www.linkedin.com/in/karthikeyan-s-467313382/
-- GitHub: https://github.com/KARTHI212006
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start Next.js development server |
+| `npm run typecheck` | Run strict TypeScript validation (`tsc --noEmit`) |
+| `npm run build` | Generate Prisma Client and run `next build` |
+| `npm run start` | Serve production Next.js server (`next start`) |
 
 ---
 
-<p align="center">Learn consistently. Build thoughtfully. Improve every day.</p>
+## Environment Variables
+
+Configure these variables in `.env` locally and inside **Vercel Project Settings → Environment Variables** (never commit secret values):
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | For Contact persistence | PostgreSQL / Neon pooled connection string used by Prisma |
+| `DATABASE_URL_UNPOOLED` | For Prisma migrations | Direct database connection string |
+| `UPSTASH_REDIS_REST_URL` | Optional | Upstash Redis REST endpoint for distributed contact rate limiting |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional | Upstash Redis REST token (falls back to in-memory per-IP limiter if omitted) |
+
+---
+
+## Deployment Architecture (Vercel)
+
+- Uses standard **Next.js App Router** output (removed legacy `output: "export"` so `/api/contact` and `/api/health` run cleanly as Serverless Functions on Vercel).
+- `"build": "prisma generate && next build"` guarantees Prisma Client is generated during CI/Vercel builds even when `lib/generated/prisma` is gitignored.
